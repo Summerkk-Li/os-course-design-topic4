@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>课题四：工业设备预测性维护边缘节点 — 华为云 IoTDA 监控端</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --ok:#22c55e; --warn:#ef4444; --accent:#38bdf8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); padding:16px; max-width:960px; margin:0 auto; }
+    h1 { font-size:1.25rem; margin-bottom:6px; color:var(--accent); }
+    .sub { font-size:0.82rem; color:var(--muted); margin-bottom:14px; }
+    .banner { display:flex; align-items:center; justify-content:space-between; background:var(--card); padding:12px 16px; border-radius:12px; margin-bottom:14px; border:1px solid #334155; }
+    .badge { padding:4px 12px; border-radius:999px; font-weight:700; font-size:0.85rem; }
+    .badge.ok { background:rgba(34,197,94,.2); color:var(--ok); border:1px solid var(--ok); }
+    .badge.alarm { background:rgba(239,68,68,.25); color:#fca5a5; border:1px solid var(--warn); animation:pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:10px; margin-bottom:14px; }
+    .card { background:var(--card); padding:12px; border-radius:10px; border:1px solid #334155; }
+    .card .k { font-size:0.75rem; color:var(--muted); }
+    .card .v { font-size:1.35rem; font-weight:700; margin-top:4px; color:#f8fafc; }
+    .panel { background:var(--card); padding:14px; border-radius:12px; border:1px solid #334155; margin-bottom:14px; }
+    .panel h2 { font-size:0.95rem; margin-bottom:8px; color:#e2e8f0; display:flex; justify-content:space-between; }
+    canvas { width:100%; height:180px; background:#0b1220; border-radius:8px; display:block; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    input { background:#0b1220; border:1px solid #475569; color:var(--text); padding:7px 10px; border-radius:6px; font-size:0.85rem; flex:1; min-width:140px; }
+    button { background:var(--accent); color:#0f172a; border:none; padding:8px 14px; border-radius:6px; font-weight:700; cursor:pointer; }
+    pre { background:#0b1220; padding:10px; border-radius:8px; font-size:0.74rem; color:#cbd5e1; overflow:auto; max-height:180px; margin-top:8px; }
+    .err { color:#fca5a5; font-size:0.82rem; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <h1>工业设备预测性维护边缘节点（华为云 IoTDA 实时查询端）</h1>
+  <div class="sub">BearPi-Pico H3863 → MQTT/TLS 8883 → Huawei Cloud IoTDA → HTTPS REST Shadow API</div>
+
+  <div class="banner">
+    <div>
+      <div>设备状态：<strong id="devStatus">未连接</strong> &nbsp;|&nbsp; 上报时间：<span id="eventTime">--</span></div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:3px;" id="apiUrl">等待查询华为云 IoTDA...</div>
+    </div>
+    <span id="alarmBadge" class="badge ok">运行正常</span>
+  </div>
+
+  <div class="grid">
+    <div class="card"><div class="k">有效值 RMS</div><div class="v" id="vRms">--</div></div>
+    <div class="card"><div class="k">主频 (Hz)</div><div class="v" id="vFreq">--</div></div>
+    <div class="card"><div class="k">主频幅值</div><div class="v" id="vAmp">--</div></div>
+    <div class="card"><div class="k">高频故障能量</div><div class="v" id="vHf">--</div></div>
+    <div class="card"><div class="k">均值 / 峰峰值</div><div class="v" id="vMeanP2p">--</div></div>
+    <div class="card"><div class="k">采样率 / 帧号</div><div class="v" id="vFsFrame">--</div></div>
+  </div>
+
+  <div class="panel">
+    <h2><span>特征趋势曲线（RMS 蓝 / 高频能量 红）</span><span id="histCount" style="color:var(--muted);font-size:0.8rem">0 点</span></h2>
+    <canvas id="trendCanvas" width="880" height="180"></canvas>
+  </div>
+
+  <div class="panel">
+    <h2><span>原始波形分片重组（256 点时域波形）</span><span id="chunkStat" style="color:var(--muted);font-size:0.8rem">重组 0/0</span></h2>
+    <canvas id="waveCanvas" width="880" height="180"></canvas>
+  </div>
+
+  <div class="panel">
+    <h2>华为云 IoTDA 应用侧鉴权配置（真实 REST API 调用）</h2>
+    <div class="row">
+      <input id="inDomain" placeholder="华为云账号名 (IAM Domain)" />
+      <input id="inUser" placeholder="IAM 用户名" />
+      <input id="inPass" type="password" placeholder="IAM 密码" />
+    </div>
+    <div class="row">
+      <input id="inToken" placeholder="或直接粘贴 X-Auth-Token（优先）" />
+      <input id="inProj" placeholder="Project ID（IAM 登录可自动获取）" />
+      <button onclick="saveConfig()">保存并连接</button>
+      <button onclick="pollNow()" style="background:#334155;color:#f1f5f9;">立即刷新</button>
+    </div>
+    <div class="err" id="errBox"></div>
+    <pre id="rawJson">等待华为云 IoTDA Shadow JSON 响应...</pre>
+  </div>
+
+<script>
+async function loadConfig() {
+  const r = await fetch('/api/config');
+  const c = await r.json();
+  document.getElementById('inProj').value = c.project_id || '';
+  document.getElementById('apiUrl').textContent = `Endpoint: ${c.endpoint} | Device: ${c.device_id}`;
+}
+
+async function saveConfig() {
+  const payload = {
+    iam_domain: document.getElementById('inDomain').value,
+    iam_user: document.getElementById('inUser').value,
+    iam_password: document.getElementById('inPass').value,
+    x_auth_token: document.getElementById('inToken').value,
+    project_id: document.getElementById('inProj').value,
+  };
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  pollNow();
+}
+
+function drawLines(canvasId, seriesList) {
+  const cv = document.getElementById(canvasId);
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(0, H*i/4); ctx.lineTo(W, H*i/4); ctx.stroke(); }
+  for (const s of seriesList) {
+    if (!s.data || s.data.length < 2) continue;
+    const minV = s.min !== undefined ? s.min : Math.min(...s.data);
+    const maxV = s.max !== undefined ? s.max : Math.max(...s.data);
+    const span = (maxV - minV) || 1;
+    ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.beginPath();
+    s.data.forEach((v, i) => {
+      const x = (i / (s.data.length - 1)) * (W - 20) + 10;
+      const y = H - 12 - ((v - minV) / span) * (H - 24);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+}
+
+async function pollNow() {
+  try {
+    const r = await fetch('/api/live');
+    const d = await r.json();
+    if (!d.ok) {
+      document.getElementById('errBox').textContent = '提示：' + (d.error || '查询失败');
+      return;
+    }
+    document.getElementById('errBox').textContent = '';
+    document.getElementById('devStatus').textContent = `${d.device_api.status} (HTTP ${d.shadow_api.http_status})`;
+    document.getElementById('eventTime').textContent = d.shadow_api.event_time || '--';
+    document.getElementById('apiUrl').textContent = `GET ${d.shadow_api.url}`;
+
+    const p = d.properties || {};
+    document.getElementById('vRms').textContent = p.rms ?? '--';
+    document.getElementById('vFreq').textContent = p.dom_freq ?? '--';
+    document.getElementById('vAmp').textContent = p.dom_amp ?? '--';
+    document.getElementById('vHf').textContent = p.hf_energy ?? '--';
+    document.getElementById('vMeanP2p').textContent = `${p.mean ?? '--'} / ${p.peak_to_peak ?? '--'}`;
+    document.getElementById('vFsFrame').textContent = `${p.sample_rate ?? '--'}Hz / #${p.wave_frame_id ?? '--'}`;
+
+    const badge = document.getElementById('alarmBadge');
+    if (Number(p.alarm) === 1) { badge.textContent = '高频振动预警 (ALARM)'; badge.className = 'badge alarm'; }
+    else { badge.textContent = '运行正常'; badge.className = 'badge ok'; }
+
+    const hist = d.history || [];
+    document.getElementById('histCount').textContent = `${hist.length} 点`;
+    drawLines('trendCanvas', [
+      { data: hist.map(x => Number(x.rms || 0)), color: '#38bdf8', min: 0 },
+      { data: hist.map(x => Number(x.hf_energy || 0) / 10), color: '#f87171', min: 0 },
+    ]);
+
+    const cs = d.chunk_stats || {};
+    document.getElementById('chunkStat').textContent = `已重组 ${cs.complete_frames || 0}/${cs.seen_frames || 0} 帧 (CRC错 ${cs.crc_errors || 0})`;
+    if (d.latest_wave && d.latest_wave.samples) {
+      drawLines('waveCanvas', [{ data: d.latest_wave.samples, color: '#4ade80' }]);
+    }
+    document.getElementById('rawJson').textContent = JSON.stringify(d.raw_shadow, null, 2);
+  } catch (e) {
+    document.getElementById('errBox').textContent = '请求异常: ' + e;
+  }
+}
+
+loadConfig();
+setInterval(pollNow, 2000);
+</script>
+</body>
+</html>

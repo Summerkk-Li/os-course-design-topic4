@@ -137,10 +137,10 @@ static void sample_timer_isr(uintptr_t data)
     uint32_t wr_slot = (g_run_mode == T4_MODE_FAULT3_SINGLE_BUF_RACE) ? 0U : g_isr_buf_idx;
     g_pingpong_buf[wr_slot][g_write_idx++] = sample;
 
-    /* 强制故障 1：直接在采样中断中执行重度 DFT 频谱计算（每 4 点阻塞 ~8.5 ms，占空比 >90%，挤占通信导致 MQTT 心跳超时） */
+    /* 强制故障 1：直接在采样中断中执行重度 DFT 频谱计算（每 4 点阻塞 ~8.1 ms，持续 48s 超过 1.5*30s 心跳超时） */
     if (g_run_mode == T4_MODE_FAULT1_ISR_FFT) {
         uint64_t now_ms = uapi_tcxo_get_ms();
-        if (g_fault_mode_start_ms != 0 && (now_ms - g_fault_mode_start_ms) >= 38000U) {
+        if (g_fault_mode_start_ms != 0 && (now_ms - g_fault_mode_start_ms) >= 48000U) {
             g_run_mode = T4_MODE_NORMAL;
         } else if ((g_write_idx & 0x03U) == 0U) {
             g_f1_sink = topic4_vib_heavy_dft_in_isr(g_pingpong_buf[wr_slot], TOPIC4_FRAME_LEN);
@@ -226,6 +226,27 @@ static void ctrl_compute_task(void *param)
            (unsigned)TOPIC4_FRAME_LEN, (unsigned)g_ctrl_task_id);
 
     while (1) {
+        /* 故障 1 期间模拟频谱计算与中断共同长期挤占 CPU，导致低优先级通信与 MQTT 心跳任务饥饿超时 */
+        if (g_run_mode == T4_MODE_FAULT1_ISR_FFT) {
+            osThreadId_t self_tid = osThreadGetId();
+            (void)osThreadSetPriority(self_tid, (osPriority_t)(30));
+            uint64_t t_end = g_fault_mode_start_ms + 48000U;
+            uint32_t loops = 0U;
+            while (g_run_mode == T4_MODE_FAULT1_ISR_FFT && uapi_tcxo_get_ms() < t_end) {
+                g_f1_sink += topic4_vib_heavy_dft_in_isr(g_pingpong_buf[g_ready_buf_idx], TOPIC4_FRAME_LEN);
+                loops++;
+                if ((loops % 150U) == 0U) {
+                    printf("[T4][F1] CPU_STARVE loops=%u isr_dropped=%u isr_max=%uus\r\n",
+                           (unsigned)loops, (unsigned)g_isr_dropped, (unsigned)g_isr_max_us);
+                }
+            }
+            (void)osThreadSetPriority(self_tid, TOPIC4_CTRL_TASK_PRIO);
+            g_run_mode = T4_MODE_NORMAL;
+            printf("[T4][F1] END: released CPU after 48s starvation, isr_dropped=%u isr_max=%uus\r\n",
+                   (unsigned)g_isr_dropped, (unsigned)g_isr_max_us);
+            continue;
+        }
+
         if (osSemaphoreAcquire(g_frame_ready_sem, 100U) == osOK) {
             /* 强制故障 2：每帧动态申请 8 KB 大缓冲不释放且未做空指针保护 */
             if (g_run_mode == T4_MODE_FAULT2_MALLOC_FAIL) {

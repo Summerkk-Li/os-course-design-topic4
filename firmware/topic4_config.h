@@ -2,12 +2,13 @@
 #define TOPIC4_CONFIG_H
 
 /* ====== 实验阶段标识（随每次 Git 提交演进） ====== */
-#define TOPIC4_STAGE_NAME           "FAULT_1_ISR_SPECTRUM"
+#define TOPIC4_STAGE_NAME           "FAULT_2_MALLOC_FAIL"
 
 /* 运行模式定义（支持 AT 命令现场触发任意故障场景，用于复现与答辩演示） */
 typedef enum {
     T4_MODE_NORMAL = 0,
     T4_MODE_FAULT1_ISR_FFT = 1,
+    T4_MODE_FAULT2_MALLOC_FAIL = 2,
 } topic4_mode_t;
 
 /* ====== 1. 板载硬件引脚（BearPi-Pico H3863 简化版） ====== */

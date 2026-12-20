@@ -29,6 +29,7 @@ static osSemaphoreId_t g_frame_ready_sem = NULL;
 static volatile topic4_mode_t g_run_mode = T4_MODE_NORMAL;
 static volatile uint64_t g_fault_mode_start_ms = 0;
 static volatile float g_f1_sink = 0.0f;
+static volatile uint32_t g_f2_alloc_cnt = 0;
 static volatile int g_fault_mode = 0;           /* 0: 正常波形; 1: 轴承故障波形 */
 static volatile uint64_t g_last_btn_ms = 0;
 static volatile uint32_t g_sample_seq = 0;
@@ -182,6 +183,33 @@ static void ctrl_compute_task(void *param)
 
     while (1) {
         if (osSemaphoreAcquire(g_frame_ready_sem, 100U) == osOK) {
+            /* 强制故障 2：每帧动态申请 8 KB 大缓冲不释放且未做空指针保护 */
+            if (g_run_mode == T4_MODE_FAULT2_MALLOC_FAIL) {
+                const uint32_t alloc_sz = 8192U;
+                int16_t *dyn_buf = (int16_t *)LOS_MemAlloc(m_aucSysMem0, alloc_sz);
+                LOS_MEM_POOL_STATUS st;
+                (void)LOS_MemInfoGet(m_aucSysMem0, &st);
+                uint32_t elapsed_ms = (uint32_t)(uapi_tcxo_get_ms() - g_fault_mode_start_ms);
+                if (dyn_buf == NULL) {
+                    printf("[T4][F2] ALLOC_FAIL_NULL! elapsed=%ums alloc_cnt=%u req=%u free=%u max_free_blk=%u\r\n",
+                           (unsigned)elapsed_ms, (unsigned)g_f2_alloc_cnt, (unsigned)alloc_sz,
+                           (unsigned)st.uwTotalFreeSize, (unsigned)st.uwMaxFreeNodeSize);
+                    printf("[T4][F2] unchecked NULL pointer access -> capture task abnormal exit / reboot!\r\n");
+                    osDelay(30U);
+                    /* 模拟未检查返回值直接写入，触发硬件异常或任务退出 */
+                    *(volatile uint32_t *)(uintptr_t)dyn_buf = 0xDEADBEEFU;
+                    return;
+                }
+                g_f2_alloc_cnt++;
+                memcpy(dyn_buf, g_frame_buf, sizeof(g_frame_buf));
+                if ((g_f2_alloc_cnt % 4U) == 1U || st.uwTotalFreeSize < 32768U) {
+                    printf("[T4][F2] alloc#%u ok ptr=%p elapsed=%ums used=%u free=%u max_free_blk=%u\r\n",
+                           (unsigned)g_f2_alloc_cnt, (void *)dyn_buf, (unsigned)elapsed_ms,
+                           (unsigned)st.uwTotalUsedSize, (unsigned)st.uwTotalFreeSize,
+                           (unsigned)st.uwMaxFreeNodeSize);
+                }
+            }
+
             topic4_feature_t feat;
             topic4_vib_extract_features(g_frame_buf, g_frame_seq, TOPIC4_SAMPLE_RATE_HZ, g_fault_mode, &feat);
             g_latest_feat = feat;
@@ -296,11 +324,21 @@ static at_ret_t at_t4_f1(void)
     return AT_RET_OK;
 }
 
+static at_ret_t at_t4_f2(void)
+{
+    g_f2_alloc_cnt = 0;
+    g_fault_mode_start_ms = uapi_tcxo_get_ms();
+    g_run_mode = T4_MODE_FAULT2_MALLOC_FAIL;
+    printf("[T4][F2] START: per-frame 8KB dynamic LOS_MemAlloc without free/NULL-check\r\n");
+    return AT_RET_OK;
+}
+
 static const at_cmd_entry_t g_t4_at_table[] = {
     {.name = "T4STAT",  .cmd_id = 0xE100, .attribute = 0, .syntax = NULL, .cmd = at_t4_stat},
     {.name = "T4FAULT", .cmd_id = 0xE101, .attribute = 0, .syntax = NULL, .cmd = at_t4_fault_toggle},
     {.name = "T4NORM",  .cmd_id = 0xE102, .attribute = 0, .syntax = NULL, .cmd = at_t4_norm},
     {.name = "T4F1",    .cmd_id = 0xE103, .attribute = 0, .syntax = NULL, .cmd = at_t4_f1},
+    {.name = "T4F2",    .cmd_id = 0xE104, .attribute = 0, .syntax = NULL, .cmd = at_t4_f2},
 };
 
 static void topic4_entry(void)

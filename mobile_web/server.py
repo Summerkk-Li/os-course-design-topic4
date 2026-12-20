@@ -93,8 +93,9 @@ def http_json_request(method: str, url: str, headers: dict[str, str], body: dict
         return e.code, {}, payload
 
 
-def sign_hwc_aksk(method: str, url: str, headers: dict[str, str], ak: str, sk: str, body: bytes = b"") -> dict[str, str]:
-    """华为云官方 SDK-HMAC-SHA256 请求签名"""
+def sign_hwc_aksk(method: str, url: str, headers: dict[str, str], ak: str, sk: str,
+                  region: str = "cn-north-4", service: str = "iotda", body: bytes = b"") -> dict[str, str]:
+    """华为云 IoTDA 标准版官方 V11-HMAC-SHA256 派生密钥签名（HKDF-SHA256）"""
     parsed = urllib.parse.urlparse(url)
     host = parsed.netloc
     uri = parsed.path or "/"
@@ -103,6 +104,8 @@ def sign_hwc_aksk(method: str, url: str, headers: dict[str, str], ak: str, sk: s
     query = parsed.query
 
     sdk_date = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    scope = f"{sdk_date[:8]}/{region}/{service}"
+
     out_headers = dict(headers)
     out_headers["Host"] = host
     out_headers["X-Sdk-Date"] = sdk_date
@@ -115,11 +118,14 @@ def sign_hwc_aksk(method: str, url: str, headers: dict[str, str], ak: str, sk: s
 
     canonical_req = f"{method.upper()}\n{uri}\n{query}\n{canonical_headers}\n{signed_headers}\n{payload_hash}"
     req_hash = hashlib.sha256(canonical_req.encode("utf-8")).hexdigest()
-    string_to_sign = f"SDK-HMAC-SHA256\n{sdk_date}\n{req_hash}"
-    signature = hmac.new(sk.encode("utf-8"), string_to_sign.encode("utf-8"), hashlib.sha256).hexdigest()
+    string_to_sign = f"V11-HMAC-SHA256\n{sdk_date}\n{scope}\n{req_hash}"
+
+    prk = hmac.new(ak.encode("utf-8"), sk.encode("utf-8"), hashlib.sha256).digest()
+    derived_sk = hmac.new(prk, scope.encode("utf-8") + b"\x01", hashlib.sha256).hexdigest()
+    signature = hmac.new(derived_sk.encode("utf-8"), string_to_sign.encode("utf-8"), hashlib.sha256).hexdigest()
 
     out_headers["Authorization"] = (
-        f"SDK-HMAC-SHA256 Access={ak}, SignedHeaders={signed_headers}, Signature={signature}"
+        f"V11-HMAC-SHA256 Credential={ak}/{scope}, SignedHeaders={signed_headers}, Signature={signature}"
     )
     return out_headers
 
@@ -169,10 +175,9 @@ def build_auth_headers(method: str, url: str) -> tuple[dict[str, str] | None, st
     cfg = STATE["config"]
     base_headers = {
         "Instance-Id": cfg["instance_id"],
-        "Content-Type": "application/json",
     }
     if cfg.get("ak") and cfg.get("sk"):
-        return sign_hwc_aksk(method, url, base_headers, cfg["ak"], cfg["sk"]), "AK/SK SDK-HMAC-SHA256"
+        return sign_hwc_aksk(method, url, base_headers, cfg["ak"], cfg["sk"], cfg["region"], "iotda"), "AK/SK V11-HMAC-SHA256"
 
     token, note = get_iam_token()
     if not token:

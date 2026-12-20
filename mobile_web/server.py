@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
 """
 华为云 IoTDA 应用侧真实 HTTP 查询后端（课题四：工业设备预测性维护边缘节点）
-支持两种华为云真实鉴权方式（任选其一，环境变量或前端配置，不写死密钥）：
-  1. 华为云 IAM Token（POST https://iam.cn-north-4.myhuaweicloud.com/v3/auth/tokens）
-  2. 直接传入 X-Auth-Token
-调用真实华为云 IoTDA REST API：
-  - GET /v5/iot/{project_id}/devices/{device_id}
-  - GET /v5/iot/{project_id}/devices/{device_id}/shadow
+支持三种真实华为云鉴权方式，并自动持久化到本地 iotda_credentials.json（已被 .gitignore 忽略）：
+  1. 华为云 AK/SK（SDK-HMAC-SHA256 签名，推荐：永久有效、不受 MFA 影响）
+  2. 华为云主账号/IAM 账号密码（自动获取并刷新 X-Subject-Token + 自动解析 Project ID）
+  3. 手动粘贴 X-Auth-Token
+配置一次后自动记住，后续打开网页免输账号直接展示实时数据与分片波形。
 """
+import hashlib
+import hmac
 import json
 import os
 import ssl
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-# 课题四华为云 IoTDA 公开接入参数（来自控制台总览，不含任何密钥）
+BASE_DIR = Path(__file__).parent
+STATIC_DIR = BASE_DIR / "static"
+CRED_FILE = BASE_DIR / "iotda_credentials.json"
+
 DEFAULT_CONFIG = {
     "region": os.environ.get("IOTDA_REGION", "cn-north-4"),
     "endpoint": os.environ.get(
@@ -28,23 +34,45 @@ DEFAULT_CONFIG = {
     "project_id": os.environ.get("IOTDA_PROJECT_ID", ""),
     "instance_id": os.environ.get("IOTDA_INSTANCE_ID", "e3a04f52-e01e-42e2-b2bf-5691246ed9bc"),
     "device_id": os.environ.get("IOTDA_DEVICE_ID", "6af680797f2e6c302fad01ef_device_001"),
+    "ak": os.environ.get("HWC_AK", ""),
+    "sk": os.environ.get("HWC_SK", ""),
     "iam_domain": os.environ.get("HWC_IAM_DOMAIN", ""),
     "iam_user": os.environ.get("HWC_IAM_USER", ""),
     "iam_password": os.environ.get("HWC_IAM_PASSWORD", ""),
     "x_auth_token": os.environ.get("HWC_X_AUTH_TOKEN", ""),
 }
 
+
+def load_saved_config() -> dict[str, str]:
+    cfg = dict(DEFAULT_CONFIG)
+    if CRED_FILE.exists():
+        try:
+            saved = json.loads(CRED_FILE.read_text(encoding="utf-8"))
+            for k, v in saved.items():
+                if k in cfg and isinstance(v, str) and v.strip():
+                    cfg[k] = v.strip()
+        except Exception:
+            pass
+    return cfg
+
+
+def save_config_to_disk(cfg: dict[str, str]) -> None:
+    CRED_FILE.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+    try:
+        os.chmod(CRED_FILE, 0o600)
+    except OSError:
+        pass
+
+
 STATE: dict[str, Any] = {
-    "config": dict(DEFAULT_CONFIG),
-    "token": DEFAULT_CONFIG["x_auth_token"],
+    "config": load_saved_config(),
+    "token": "",
     "token_expire_ts": 0.0,
-    "history": [],          # 历史特征点（最多保留 120 条）
-    "chunk_assembly": {},   # frame_id -> {"total": N, "chunks": {idx: hex_str}}
-    "completed_frames": [], # 已完整重组的帧列表
+    "history": [],
+    "chunk_assembly": {},
+    "completed_frames": [],
     "chunk_stats": {"seen_frames": 0, "complete_frames": 0, "crc_errors": 0},
 }
-
-STATIC_DIR = Path(__file__).parent / "static"
 
 
 def http_json_request(method: str, url: str, headers: dict[str, str], body: dict | None = None) -> tuple[int, dict, Any]:
@@ -65,20 +93,49 @@ def http_json_request(method: str, url: str, headers: dict[str, str], body: dict
         return e.code, {}, payload
 
 
+def sign_hwc_aksk(method: str, url: str, headers: dict[str, str], ak: str, sk: str, body: bytes = b"") -> dict[str, str]:
+    """华为云官方 SDK-HMAC-SHA256 请求签名"""
+    parsed = urllib.parse.urlparse(url)
+    host = parsed.netloc
+    uri = parsed.path or "/"
+    if not uri.endswith("/"):
+        uri += "/"
+    query = parsed.query
+
+    sdk_date = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    out_headers = dict(headers)
+    out_headers["Host"] = host
+    out_headers["X-Sdk-Date"] = sdk_date
+
+    lower_map = {k.lower(): v.strip() for k, v in out_headers.items()}
+    signed_keys = sorted(lower_map.keys())
+    canonical_headers = "".join(f"{k}:{lower_map[k]}\n" for k in signed_keys)
+    signed_headers = ";".join(signed_keys)
+    payload_hash = hashlib.sha256(body).hexdigest()
+
+    canonical_req = f"{method.upper()}\n{uri}\n{query}\n{canonical_headers}\n{signed_headers}\n{payload_hash}"
+    req_hash = hashlib.sha256(canonical_req.encode("utf-8")).hexdigest()
+    string_to_sign = f"SDK-HMAC-SHA256\n{sdk_date}\n{req_hash}"
+    signature = hmac.new(sk.encode("utf-8"), string_to_sign.encode("utf-8"), hashlib.sha256).hexdigest()
+
+    out_headers["Authorization"] = (
+        f"SDK-HMAC-SHA256 Access={ak}, SignedHeaders={signed_headers}, Signature={signature}"
+    )
+    return out_headers
+
+
 def get_iam_token() -> tuple[str | None, str]:
     cfg = STATE["config"]
     if cfg.get("x_auth_token"):
-        return cfg["x_auth_token"], "using manual X-Auth-Token"
+        return cfg["x_auth_token"], "X-Auth-Token"
 
     if STATE["token"] and time.time() < STATE["token_expire_ts"]:
-        return STATE["token"], "cached IAM token"
+        return STATE["token"], "IAM Token (cached)"
 
     if not (cfg.get("iam_domain") and cfg.get("iam_password")):
-        return None, "missing Huawei Cloud account/password or X-Auth-Token"
+        return None, "尚未配置华为云凭据，请点击下方「云端凭据设置」保存一次（之后永久自动登录）"
 
-    # 主账号登录时 IAM 用户名与账号名相同，留空自动复用 iam_domain
     iam_user = cfg.get("iam_user") or cfg["iam_domain"]
-
     iam_url = f"https://iam.{cfg['region']}.myhuaweicloud.com/v3/auth/tokens"
     payload = {
         "auth": {
@@ -97,19 +154,34 @@ def get_iam_token() -> tuple[str | None, str]:
     }
     status, headers, body = http_json_request("POST", iam_url, {"Content-Type": "application/json"}, payload)
     if status != 201 or "x-subject-token" not in headers:
-        return None, f"IAM auth failed HTTP {status}: {body}"
+        return None, f"IAM 登录失败 HTTP {status}: {body}"
 
     STATE["token"] = headers["x-subject-token"]
     STATE["token_expire_ts"] = time.time() + 12 * 3600
-    # 自动从 IAM 响应补全 project_id
     proj_id = body.get("token", {}).get("project", {}).get("id", "")
     if proj_id and not cfg.get("project_id"):
         cfg["project_id"] = proj_id
-    return STATE["token"], "fresh IAM token"
+        save_config_to_disk(cfg)
+    return STATE["token"], "IAM Token (auto)"
+
+
+def build_auth_headers(method: str, url: str) -> tuple[dict[str, str] | None, str]:
+    cfg = STATE["config"]
+    base_headers = {
+        "Instance-Id": cfg["instance_id"],
+        "Content-Type": "application/json",
+    }
+    if cfg.get("ak") and cfg.get("sk"):
+        return sign_hwc_aksk(method, url, base_headers, cfg["ak"], cfg["sk"]), "AK/SK SDK-HMAC-SHA256"
+
+    token, note = get_iam_token()
+    if not token:
+        return None, note
+    base_headers["X-Auth-Token"] = token
+    return base_headers, note
 
 
 def decode_chunk_hex(chunk_str: str) -> tuple[list[int], bool]:
-    """解析分片格式 'HEXDATA:XOR2'（每样本 4 位十六进制，末位附 1 字节异或校验）"""
     if not chunk_str:
         return [], False
     body = chunk_str
@@ -139,7 +211,6 @@ def decode_chunk_hex(chunk_str: str) -> tuple[list[int], bool]:
 def ingest_shadow_properties(props: dict[str, Any], event_time: str) -> None:
     if not props:
         return
-    # 记录特征趋势历史
     if "rms" in props:
         point = {
             "ts": event_time or time.strftime("%H:%M:%S"),
@@ -159,7 +230,6 @@ def ingest_shadow_properties(props: dict[str, Any], event_time: str) -> None:
             if len(hist) > 120:
                 del hist[:-120]
 
-    # 处理原始波形分片重组
     chunk_data = props.get("wave_chunk_data")
     chunk_total = int(props.get("wave_chunk_total") or 0)
     chunk_idx = int(props.get("wave_chunk_idx") or 0)
@@ -187,24 +257,27 @@ def ingest_shadow_properties(props: dict[str, Any], event_time: str) -> None:
 
 
 def fetch_iotda_live() -> dict[str, Any]:
-    token, auth_note = get_iam_token()
     cfg = STATE["config"]
-    if not token:
-        return {"ok": False, "error": auth_note, "config_public": public_config()}
-    if not cfg.get("project_id"):
-        return {"ok": False, "error": "project_id is required (auto-filled when using IAM login)", "config_public": public_config()}
+    # 若使用账号密码且尚无 project_id，先触发一次 IAM 鉴权以自动补全 project_id
+    if not cfg.get("project_id") and not (cfg.get("ak") and cfg.get("sk")):
+        tok, note = get_iam_token()
+        if not tok:
+            return {"ok": False, "error": note, "config_public": public_config()}
 
-    headers = {
-        "X-Auth-Token": token,
-        "Instance-Id": cfg["instance_id"],
-        "Content-Type": "application/json",
-    }
+    if not cfg.get("project_id"):
+        return {"ok": False, "error": "使用 AK/SK 时需填写 Project ID（在华为云「我的凭证 → 项目列表 → cn-north-4」查看）", "config_public": public_config()}
+
     base = f"{cfg['endpoint'].rstrip('/')}/v5/iot/{cfg['project_id']}/devices/{cfg['device_id']}"
     dev_url = base
     shadow_url = f"{base}/shadow"
 
-    dev_status, _, dev_body = http_json_request("GET", dev_url, headers)
-    sh_status, _, sh_body = http_json_request("GET", shadow_url, headers)
+    dev_headers, auth_note = build_auth_headers("GET", dev_url)
+    if not dev_headers:
+        return {"ok": False, "error": auth_note, "config_public": public_config()}
+    sh_headers, _ = build_auth_headers("GET", shadow_url)
+
+    dev_status, _, dev_body = http_json_request("GET", dev_url, dev_headers)
+    sh_status, _, sh_body = http_json_request("GET", shadow_url, sh_headers or dev_headers)
 
     vib_props = {}
     event_time = ""
@@ -219,6 +292,7 @@ def fetch_iotda_live() -> dict[str, Any]:
     return {
         "ok": (sh_status == 200),
         "auth_note": auth_note,
+        "error": "" if sh_status == 200 else f"IoTDA 返回 HTTP {sh_status}: {sh_body}",
         "device_api": {"url": dev_url, "http_status": dev_status, "status": dev_body.get("status", "UNKNOWN")},
         "shadow_api": {"url": shadow_url, "http_status": sh_status, "event_time": event_time},
         "properties": vib_props,
@@ -231,13 +305,19 @@ def fetch_iotda_live() -> dict[str, Any]:
 
 def public_config() -> dict[str, Any]:
     cfg = STATE["config"]
+    has_auth = bool(
+        (cfg.get("ak") and cfg.get("sk"))
+        or cfg.get("x_auth_token")
+        or (cfg.get("iam_domain") and cfg.get("iam_password"))
+    )
     return {
         "region": cfg["region"],
         "endpoint": cfg["endpoint"],
         "project_id": cfg["project_id"],
         "instance_id": cfg["instance_id"],
         "device_id": cfg["device_id"],
-        "has_auth": bool(cfg.get("x_auth_token") or (cfg.get("iam_domain") and cfg.get("iam_password"))),
+        "has_auth": has_auth,
+        "auth_mode": "AK/SK" if (cfg.get("ak") and cfg.get("sk")) else ("Token" if cfg.get("x_auth_token") else ("Account" if has_auth else "None")),
     }
 
 
@@ -272,11 +352,14 @@ class Handler(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
         if self.path == "/api/config":
             for k in ("region", "endpoint", "project_id", "instance_id", "device_id",
-                      "iam_domain", "iam_user", "iam_password", "x_auth_token"):
+                      "ak", "sk", "iam_domain", "iam_user", "iam_password", "x_auth_token"):
                 if k in body and body[k] is not None:
-                    STATE["config"][k] = str(body[k]).strip()
-            STATE["token"] = STATE["config"].get("x_auth_token", "")
+                    val = str(body[k]).strip()
+                    if val or k in ("ak", "sk", "iam_user", "x_auth_token"):
+                        STATE["config"][k] = val
+            STATE["token"] = ""
             STATE["token_expire_ts"] = 0.0
+            save_config_to_disk(STATE["config"])
             self._send_json(200, {"ok": True, "config": public_config()})
             return
         self._send_json(404, {"error": "not found"})
@@ -288,9 +371,11 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     port = int(os.environ.get("PORT", "8088"))
     srv = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    cfg = public_config()
     print(f"[Topic4 Mobile/Web Client] Listening on http://0.0.0.0:{port}", flush=True)
-    print(f"  IoTDA Endpoint : {DEFAULT_CONFIG['endpoint']}", flush=True)
-    print(f"  IoTDA DeviceID : {DEFAULT_CONFIG['device_id']}", flush=True)
+    print(f"  IoTDA Endpoint : {cfg['endpoint']}", flush=True)
+    print(f"  IoTDA DeviceID : {cfg['device_id']}", flush=True)
+    print(f"  Saved AuthMode : {cfg['auth_mode']} ({CRED_FILE.name})", flush=True)
     srv.serve_forever()
 
 

@@ -20,23 +20,25 @@
     .card .k { font-size:0.75rem; color:var(--muted); }
     .card .v { font-size:1.35rem; font-weight:700; margin-top:4px; color:#f8fafc; }
     .panel { background:var(--card); padding:14px; border-radius:12px; border:1px solid #334155; margin-bottom:14px; }
-    .panel h2 { font-size:0.95rem; margin-bottom:8px; color:#e2e8f0; display:flex; justify-content:space-between; }
+    .panel h2 { font-size:0.95rem; margin-bottom:8px; color:#e2e8f0; display:flex; justify-content:space-between; align-items:center; }
     canvas { width:100%; height:180px; background:#0b1220; border-radius:8px; display:block; }
     .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
     input { background:#0b1220; border:1px solid #475569; color:var(--text); padding:7px 10px; border-radius:6px; font-size:0.85rem; flex:1; min-width:140px; }
     button { background:var(--accent); color:#0f172a; border:none; padding:8px 14px; border-radius:6px; font-weight:700; cursor:pointer; }
     pre { background:#0b1220; padding:10px; border-radius:8px; font-size:0.74rem; color:#cbd5e1; overflow:auto; max-height:180px; margin-top:8px; }
     .err { color:#fca5a5; font-size:0.82rem; margin-top:6px; }
+    details summary { cursor:pointer; font-weight:700; color:#e2e8f0; list-style:none; display:flex; justify-content:space-between; }
+    .hint { font-size:0.76rem; color:var(--muted); margin-top:6px; }
   </style>
 </head>
 <body>
-  <h1>工业设备预测性维护边缘节点（华为云 IoTDA 实时查询端）</h1>
+  <h1>工业设备预测性维护边缘节点（华为云 IoTDA 实时监控）</h1>
   <div class="sub">BearPi-Pico H3863 → MQTT/TLS 8883 → Huawei Cloud IoTDA → HTTPS REST Shadow API</div>
 
   <div class="banner">
     <div>
-      <div>设备状态：<strong id="devStatus">未连接</strong> &nbsp;|&nbsp; 上报时间：<span id="eventTime">--</span></div>
-      <div style="font-size:0.75rem;color:var(--muted);margin-top:3px;" id="apiUrl">等待查询华为云 IoTDA...</div>
+      <div>设备状态：<strong id="devStatus">连接中...</strong> &nbsp;|&nbsp; 上报时间：<span id="eventTime">--</span></div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:3px;" id="apiUrl">正在查询华为云 IoTDA...</div>
     </div>
     <span id="alarmBadge" class="badge ok">运行正常</span>
   </div>
@@ -61,18 +63,26 @@
   </div>
 
   <div class="panel">
-    <h2>华为云 IoTDA 应用侧鉴权配置（真实 REST API 调用）</h2>
-    <div class="row">
-      <input id="inDomain" placeholder="华为云账号名（主账号直接填此项）" />
-      <input id="inPass" type="password" placeholder="华为云登录密码" />
-      <input id="inUser" placeholder="IAM 子用户名（主账号留空即可）" />
-    </div>
-    <div class="row">
-      <input id="inToken" placeholder="或直接粘贴 X-Auth-Token（优先）" />
-      <input id="inProj" placeholder="Project ID（IAM 登录可自动获取）" />
-      <button onclick="saveConfig()">保存并连接</button>
-      <button onclick="pollNow()" style="background:#334155;color:#f1f5f9;">立即刷新</button>
-    </div>
+    <details id="authDetails">
+      <summary><span>华为云凭据设置（保存一次后自动记住，以后免输直接登录）</span><span id="authState" style="color:var(--accent);font-size:0.8rem">未配置</span></summary>
+      <div class="hint">方式 A（推荐，永久免登录）：华为云「我的凭证 → 访问密钥」AK / SK + cn-north-4 的 Project ID</div>
+      <div class="row">
+        <input id="inAk" placeholder="Access Key (AK)" />
+        <input id="inSk" type="password" placeholder="Secret Key (SK)" />
+        <input id="inProj" placeholder="Project ID (cn-north-4)" />
+      </div>
+      <div class="hint">方式 B：华为云主账号名 + 登录密码（Project ID 自动获取）</div>
+      <div class="row">
+        <input id="inDomain" placeholder="华为云账号名" />
+        <input id="inPass" type="password" placeholder="华为云登录密码" />
+        <input id="inUser" placeholder="IAM 子用户名（主账号留空）" />
+      </div>
+      <div class="row">
+        <input id="inToken" placeholder="或直接粘贴 X-Auth-Token" />
+        <button onclick="saveConfig()">保存并记住</button>
+        <button onclick="pollNow()" style="background:#334155;color:#f1f5f9;">立即刷新</button>
+      </div>
+    </details>
     <div class="err" id="errBox"></div>
     <pre id="rawJson">等待华为云 IoTDA Shadow JSON 响应...</pre>
   </div>
@@ -83,17 +93,23 @@ async function loadConfig() {
   const c = await r.json();
   document.getElementById('inProj').value = c.project_id || '';
   document.getElementById('apiUrl').textContent = `Endpoint: ${c.endpoint} | Device: ${c.device_id}`;
+  document.getElementById('authState').textContent = c.has_auth ? `已记住 (${c.auth_mode})` : '未配置';
+  document.getElementById('authDetails').open = !c.has_auth;
+  if (c.has_auth) pollNow();
 }
 
 async function saveConfig() {
   const payload = {
-    iam_domain: document.getElementById('inDomain').value,
-    iam_user: document.getElementById('inUser').value,
-    iam_password: document.getElementById('inPass').value,
-    x_auth_token: document.getElementById('inToken').value,
+    ak: document.getElementById('inAk').value,
+    sk: document.getElementById('inSk').value,
     project_id: document.getElementById('inProj').value,
+    iam_domain: document.getElementById('inDomain').value,
+    iam_password: document.getElementById('inPass').value,
+    iam_user: document.getElementById('inUser').value,
+    x_auth_token: document.getElementById('inToken').value,
   };
   await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  await loadConfig();
   pollNow();
 }
 
@@ -128,7 +144,7 @@ async function pollNow() {
       return;
     }
     document.getElementById('errBox').textContent = '';
-    document.getElementById('devStatus').textContent = `${d.device_api.status} (HTTP ${d.shadow_api.http_status})`;
+    document.getElementById('devStatus').textContent = `${d.device_api.status} (HTTP ${d.shadow_api.http_status} · ${d.auth_note})`;
     document.getElementById('eventTime').textContent = d.shadow_api.event_time || '--';
     document.getElementById('apiUrl').textContent = `GET ${d.shadow_api.url}`;
 

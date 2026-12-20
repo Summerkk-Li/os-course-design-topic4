@@ -37,7 +37,7 @@ typedef enum {
 #define TOPIC4_WIFI_PWD             "z12345678"
 #define TOPIC4_SERVICE_ID           "VibrationMonitor"
 #define TOPIC4_PUB_TOPIC            "$oc/devices/" CONFIG_DEVICE_ID "/sys/properties/report"
-#define TOPIC4_MQTT_KEEPALIVE_S     15
+#define TOPIC4_MQTT_KEEPALIVE_S     30
 #define TOPIC4_REPORT_INTERVAL_MS   2000U   /* 特征值上报周期 2 s */
 
 /* ====== 5. 任务优先级与栈大小（基线初值） ====== */

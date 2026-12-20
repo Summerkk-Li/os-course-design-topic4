@@ -114,14 +114,15 @@ static void sample_timer_isr(uintptr_t data)
     int16_t sample = topic4_vib_generate_sample(g_sample_seq++, TOPIC4_SAMPLE_RATE_HZ, sample_fault);
     g_frame_buf[g_write_idx++] = sample;
 
-    /* 强制故障 1：直接在采样中断中执行重度 DFT 频谱计算（单次阻塞数十 ms） */
+    /* 强制故障 1：直接在采样中断中执行重度 DFT 频谱计算（每 8 点阻塞 ~4.2 ms，占空比 >90%，挤占通信导致 MQTT 心跳超时） */
     if (g_run_mode == T4_MODE_FAULT1_ISR_FFT) {
         uint64_t now_ms = uapi_tcxo_get_ms();
-        if (g_fault_mode_start_ms != 0 && (now_ms - g_fault_mode_start_ms) >= 24000U) {
+        if (g_fault_mode_start_ms != 0 && (now_ms - g_fault_mode_start_ms) >= 38000U) {
             g_run_mode = T4_MODE_NORMAL;
-        } else if ((g_write_idx & 0x0FU) == 0U) {
-            /* 每 16 个采样点在 ISR 内做完整 256 点朴素 DFT，造成连续丢点与协议栈饥饿 */
+        } else if ((g_write_idx & 0x03U) == 0U) {
+            /* 每 4 个采样点在 ISR 内做两次 256 点朴素 DFT（约 8.5 ms/次），强烈挤占 CPU */
             g_f1_sink = topic4_vib_heavy_dft_in_isr(g_frame_buf, TOPIC4_FRAME_LEN);
+            g_f1_sink += topic4_vib_heavy_dft_in_isr(g_frame_buf, TOPIC4_FRAME_LEN);
         }
     }
 
@@ -231,12 +232,10 @@ static void ctrl_compute_task(void *param)
                     printf("[T4][F3] DONE: auto-exit back to NORMAL\r\n");
                 } else {
                     uint32_t fid = g_frame_seq;
-                    /* 无任何锁/双缓冲保护，边处理边被 1 kHz 采样中断写入覆盖 */
+                    /* 先处理前半帧，期间模拟 130 ms 处理延迟让 1 kHz 采样中断覆写同一块单缓冲前半区 */
+                    osDelay(13U);
                     for (uint32_t i = 0; i < TOPIC4_FRAME_LEN; i++) {
                         g_f3_torn_buf[i] = g_frame_buf[i];
-                        if ((i & 0x1FU) == 0x1FU) {
-                            osDelay(2U); /* 20 ms 耗时窗口内约 20 个新采样点覆盖单缓冲 */
-                        }
                     }
                     uint32_t overwritten = 0;
                     for (uint32_t i = 0; i < TOPIC4_FRAME_LEN; i++) {
@@ -481,7 +480,7 @@ static at_ret_t at_t4_f4(void)
 __attribute__((noinline))
 static void f5_recursive_frame_work(int depth, UINT32 tid)
 {
-    volatile uint8_t local_pad[224];
+    volatile uint8_t local_pad[448];
     for (uint32_t i = 0; i < sizeof(local_pad); i++) {
         local_pad[i] = (uint8_t)(depth + i);
     }
@@ -496,16 +495,17 @@ static void f5_recursive_frame_work(int depth, UINT32 tid)
                (unsigned)info.bOvf, (unsigned)local_pad[0]);
     }
     osDelay(30U);
-    if (depth < 5) {
+    if (depth < 6) {
         f5_recursive_frame_work(depth + 1, tid);
     }
 }
 
 static void f5_small_stack_task(void *param)
 {
-    (void)param;
+    uint32_t alloc_sz = (uint32_t)(uintptr_t)param;
     UINT32 tid = LOS_CurTaskIDGet();
-    printf("[T4][F5] small-stack task started tid=%u allocated_stack=768B\r\n", (unsigned)tid);
+    printf("[T4][F5] small-stack task started tid=%u allocated_stack=%uB\r\n",
+           (unsigned)tid, (unsigned)alloc_sz);
     osDelay(20U);
     f5_recursive_frame_work(1, tid);
     printf("[T4][F5] task finished\r\n");
@@ -513,15 +513,20 @@ static void f5_small_stack_task(void *param)
 
 static at_ret_t at_t4_f5(void)
 {
-    printf("[T4][F5] START: creating compute task with undersized stack=0x300 (768B)\r\n");
-    osThreadAttr_t f5_attr = {
-        .name = "t4_f5_small",
-        .stack_size = 0x300U,
-        .priority = (osPriority_t)(15),
-    };
-    if (osThreadNew(f5_small_stack_task, NULL, &f5_attr) == NULL) {
-        printf("[T4][F5] create small-stack task failed\r\n");
+    uint32_t try_sizes[2] = {0x600U, 0x800U};
+    for (int i = 0; i < 2; i++) {
+        printf("[T4][F5] START: creating compute task with undersized stack=0x%x (%uB)\r\n",
+               (unsigned)try_sizes[i], (unsigned)try_sizes[i]);
+        osThreadAttr_t f5_attr = {
+            .name = "t4_f5_small",
+            .stack_size = try_sizes[i],
+            .priority = (osPriority_t)(15),
+        };
+        if (osThreadNew(f5_small_stack_task, (void *)(uintptr_t)try_sizes[i], &f5_attr) != NULL) {
+            return AT_RET_OK;
+        }
     }
+    printf("[T4][F5] create small-stack task failed\r\n");
     return AT_RET_OK;
 }
 

@@ -32,17 +32,23 @@ static volatile float g_f1_sink = 0.0f;
 static volatile uint32_t g_f2_alloc_cnt = 0;
 static volatile uint32_t g_f4_trigger_cnt = 0;
 static volatile int g_fault_mode = 0;           /* 0: 正常波形; 1: 轴承故障波形 */
+static volatile uint32_t g_sample_rate_hz = TOPIC4_SAMPLE_RATE_HZ;
+static volatile uint32_t g_sample_period_us = TOPIC4_SAMPLE_PERIOD_US;
 static volatile uint64_t g_last_btn_ms = 0;
 static volatile uint32_t g_sample_seq = 0;
 static volatile uint32_t g_write_idx = 0;
 static volatile uint32_t g_frame_seq = 0;
 
-/* 中断耗时与丢点统计 */
+/* 中断与计算耗时统计 */
 static volatile uint32_t g_isr_count = 0;
 static volatile uint32_t g_isr_dropped = 0;
 static volatile uint32_t g_isr_max_us = 0;
 static volatile uint64_t g_isr_sum_us = 0;
 static volatile uint64_t g_isr_last_us = 0;
+static volatile uint32_t g_calc_min_us = 0xFFFFFFFFU;
+static volatile uint32_t g_calc_max_us = 0U;
+static volatile uint64_t g_calc_sum_us = 0U;
+static volatile uint32_t g_calc_cnt = 0U;
 
 /* 基线帧缓冲 */
 static int16_t g_frame_buf[TOPIC4_FRAME_LEN];
@@ -87,18 +93,19 @@ static void button_init(void)
     uapi_gpio_register_isr_func(TOPIC4_BUTTON_PIN, GPIO_INTERRUPT_FALLING_EDGE, button_isr);
 }
 
-/* ====== 1 kHz 硬件定时采样中断 ====== */
+/* ====== 1 kHz(可配) 硬件定时采样中断：优化 1 仅做最小搬运与信号量触发 ====== */
 static void sample_timer_isr(uintptr_t data)
 {
     (void)data;
     uint64_t t_enter = uapi_tcxo_get_us();
+    uint32_t period_us = g_sample_period_us;
 
     /* 按真实时间间隔估算丢点数 */
     if (g_isr_last_us != 0 && t_enter > g_isr_last_us) {
         uint64_t delta = t_enter - g_isr_last_us;
-        if (delta > (TOPIC4_SAMPLE_PERIOD_US + 500U)) {
-            uint32_t missed = (uint32_t)((delta - 500U) / TOPIC4_SAMPLE_PERIOD_US);
-            if (missed > 0) {
+        if (delta > (period_us + (period_us / 2U))) {
+            uint32_t missed = (uint32_t)((delta - (period_us / 2U)) / period_us);
+            if (missed > 0U) {
                 g_isr_dropped += (missed - 1U);
             }
         }
@@ -111,16 +118,15 @@ static void sample_timer_isr(uintptr_t data)
         sample_fault = (g_frame_seq & 1U) ? 1 : 0;
     }
 
-    int16_t sample = topic4_vib_generate_sample(g_sample_seq++, TOPIC4_SAMPLE_RATE_HZ, sample_fault);
+    int16_t sample = topic4_vib_generate_sample(g_sample_seq++, g_sample_rate_hz, sample_fault);
     g_frame_buf[g_write_idx++] = sample;
 
-    /* 强制故障 1：直接在采样中断中执行重度 DFT 频谱计算（每 8 点阻塞 ~4.2 ms，占空比 >90%，挤占通信导致 MQTT 心跳超时） */
+    /* 强制故障 1：直接在采样中断中执行重度 DFT 频谱计算（每 4 点阻塞 ~8.5 ms，占空比 >90%，挤占通信导致 MQTT 心跳超时） */
     if (g_run_mode == T4_MODE_FAULT1_ISR_FFT) {
         uint64_t now_ms = uapi_tcxo_get_ms();
         if (g_fault_mode_start_ms != 0 && (now_ms - g_fault_mode_start_ms) >= 38000U) {
             g_run_mode = T4_MODE_NORMAL;
         } else if ((g_write_idx & 0x03U) == 0U) {
-            /* 每 4 个采样点在 ISR 内做两次 256 点朴素 DFT（约 8.5 ms/次），强烈挤占 CPU */
             g_f1_sink = topic4_vib_heavy_dft_in_isr(g_frame_buf, TOPIC4_FRAME_LEN);
             g_f1_sink += topic4_vib_heavy_dft_in_isr(g_frame_buf, TOPIC4_FRAME_LEN);
         }
@@ -128,7 +134,6 @@ static void sample_timer_isr(uintptr_t data)
 
     if (g_write_idx >= TOPIC4_FRAME_LEN) {
         if (g_run_mode == T4_MODE_FAULT3_SINGLE_BUF_RACE) {
-            /* 仅保存满帧瞬间的干净真值用于实验对比，不用于计算路径 */
             memcpy(g_f3_ref_buf, g_frame_buf, sizeof(g_frame_buf));
         }
         g_write_idx = 0;
@@ -146,8 +151,8 @@ static void sample_timer_isr(uintptr_t data)
         g_isr_max_us = dur;
     }
 
-    /* 重装下一次 1 kHz 定时中断 */
-    (void)uapi_timer_start(g_sample_timer, TOPIC4_SAMPLE_PERIOD_US, sample_timer_isr, 0);
+    /* 重装下一次周期定时中断 */
+    (void)uapi_timer_start(g_sample_timer, period_us, sample_timer_isr, 0);
 }
 
 static void print_mem_and_stack_stats(void)
@@ -263,9 +268,17 @@ static void ctrl_compute_task(void *param)
             }
 
             topic4_feature_t feat;
-            topic4_vib_extract_features(g_frame_buf, g_frame_seq, TOPIC4_SAMPLE_RATE_HZ, g_fault_mode, &feat);
+            topic4_vib_extract_features(g_frame_buf, g_frame_seq, g_sample_rate_hz, g_fault_mode, &feat);
             g_latest_feat = feat;
             g_latest_feat_seq = feat.frame_id;
+            if (feat.calc_time_us < g_calc_min_us) {
+                g_calc_min_us = feat.calc_time_us;
+            }
+            if (feat.calc_time_us > g_calc_max_us) {
+                g_calc_max_us = feat.calc_time_us;
+            }
+            g_calc_sum_us += feat.calc_time_us;
+            g_calc_cnt++;
 
             uapi_gpio_set_val(TOPIC4_LED_PIN, feat.alarm ? TOPIC4_LED_ON : TOPIC4_LED_OFF);
 
@@ -530,15 +543,36 @@ static at_ret_t at_t4_f5(void)
     return AT_RET_OK;
 }
 
+static at_ret_t at_t4_rate_set(uint32_t fs_hz)
+{
+    g_sample_rate_hz = fs_hz;
+    g_sample_period_us = 1000000U / fs_hz;
+    g_isr_count = 0;
+    g_isr_dropped = 0;
+    g_isr_max_us = 0;
+    g_isr_sum_us = 0;
+    g_isr_last_us = 0;
+    printf("[T4][OPT1] sample_rate updated -> %uHz (period=%uus)\r\n",
+           (unsigned)g_sample_rate_hz, (unsigned)g_sample_period_us);
+    return AT_RET_OK;
+}
+
+static at_ret_t at_t4_rate500(void)  { return at_t4_rate_set(500U); }
+static at_ret_t at_t4_rate1000(void) { return at_t4_rate_set(1000U); }
+static at_ret_t at_t4_rate2000(void) { return at_t4_rate_set(2000U); }
+
 static const at_cmd_entry_t g_t4_at_table[] = {
-    {.name = "T4STAT",  .cmd_id = 0xE100, .attribute = 0, .syntax = NULL, .cmd = at_t4_stat},
-    {.name = "T4FAULT", .cmd_id = 0xE101, .attribute = 0, .syntax = NULL, .cmd = at_t4_fault_toggle},
-    {.name = "T4NORM",  .cmd_id = 0xE102, .attribute = 0, .syntax = NULL, .cmd = at_t4_norm},
-    {.name = "T4F1",    .cmd_id = 0xE103, .attribute = 0, .syntax = NULL, .cmd = at_t4_f1},
-    {.name = "T4F2",    .cmd_id = 0xE104, .attribute = 0, .syntax = NULL, .cmd = at_t4_f2},
-    {.name = "T4F3",    .cmd_id = 0xE105, .attribute = 0, .syntax = NULL, .cmd = at_t4_f3},
-    {.name = "T4F4",    .cmd_id = 0xE106, .attribute = 0, .syntax = NULL, .cmd = at_t4_f4},
-    {.name = "T4F5",    .cmd_id = 0xE107, .attribute = 0, .syntax = NULL, .cmd = at_t4_f5},
+    {.name = "T4STAT",   .cmd_id = 0xE100, .attribute = 0, .syntax = NULL, .cmd = at_t4_stat},
+    {.name = "T4FAULT",  .cmd_id = 0xE101, .attribute = 0, .syntax = NULL, .cmd = at_t4_fault_toggle},
+    {.name = "T4NORM",   .cmd_id = 0xE102, .attribute = 0, .syntax = NULL, .cmd = at_t4_norm},
+    {.name = "T4F1",     .cmd_id = 0xE103, .attribute = 0, .syntax = NULL, .cmd = at_t4_f1},
+    {.name = "T4F2",     .cmd_id = 0xE104, .attribute = 0, .syntax = NULL, .cmd = at_t4_f2},
+    {.name = "T4F3",     .cmd_id = 0xE105, .attribute = 0, .syntax = NULL, .cmd = at_t4_f3},
+    {.name = "T4F4",     .cmd_id = 0xE106, .attribute = 0, .syntax = NULL, .cmd = at_t4_f4},
+    {.name = "T4F5",     .cmd_id = 0xE107, .attribute = 0, .syntax = NULL, .cmd = at_t4_f5},
+    {.name = "T4R500",   .cmd_id = 0xE108, .attribute = 0, .syntax = NULL, .cmd = at_t4_rate500},
+    {.name = "T4R1000",  .cmd_id = 0xE109, .attribute = 0, .syntax = NULL, .cmd = at_t4_rate1000},
+    {.name = "T4R2000",  .cmd_id = 0xE10A, .attribute = 0, .syntax = NULL, .cmd = at_t4_rate2000},
 };
 
 static void topic4_entry(void)

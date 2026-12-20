@@ -2,7 +2,7 @@
 #define TOPIC4_CONFIG_H
 
 /* ====== 实验阶段标识（随每次 Git 提交演进） ====== */
-#define TOPIC4_STAGE_NAME           "FAULT_5_STACK_OVERFLOW"
+#define TOPIC4_STAGE_NAME           "OPT_1_ISR_OFFLOAD"
 
 /* 运行模式定义（支持 AT 命令现场触发任意故障场景，用于复现与答辩演示） */
 typedef enum {
@@ -40,10 +40,10 @@ typedef enum {
 #define TOPIC4_MQTT_KEEPALIVE_S     30
 #define TOPIC4_REPORT_INTERVAL_MS   2000U   /* 特征值上报周期 2 s */
 
-/* ====== 5. 任务优先级与栈大小（基线初值） ====== */
-#define TOPIC4_CTRL_TASK_PRIO       (osPriority_t)(14)
+/* ====== 5. 任务优先级与栈大小（优化 1：计算与通信任务优先级解耦） ====== */
+#define TOPIC4_CTRL_TASK_PRIO       (osPriority_t)(15)  /* 高实时性短突发计算任务(<0.5ms/帧) */
 #define TOPIC4_CTRL_TASK_STACK      0x2000U
-#define TOPIC4_MQTT_TASK_PRIO       (osPriority_t)(13)
+#define TOPIC4_MQTT_TASK_PRIO       (osPriority_t)(14)  /* I/O 密集型通信任务，避免被长计算饥饿 */
 #define TOPIC4_MQTT_TASK_STACK      0x3000U
 
 #endif /* TOPIC4_CONFIG_H */

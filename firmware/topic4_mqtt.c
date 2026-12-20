@@ -8,13 +8,19 @@
 #include "MQTTClient.h"
 #include "iotda_root_ca.h"
 #include "gpio_iotda_local.h"
+#include "los_memory.h"
 
 static MQTTClient g_mqtt_client = NULL;
 static volatile int g_mqtt_connected = 0;
 static volatile uint32_t g_disconnect_count = 0;
 static volatile uint32_t g_pub_ok_count = 0;
 static volatile uint32_t g_pub_fail_count = 0;
+static volatile uint32_t g_chunk_ok_count = 0;
+static volatile uint32_t g_chunk_fail_count = 0;
 static int g_mqtt_global_inited = 0;
+
+/* 优化 4：唯一复用的静态发送缓冲区（特征上报与波形分片上报共用，零动态分配） */
+static char g_shared_tx_buf[TOPIC4_SHARED_TX_BUF_SIZE];
 
 /* 路由表：优先实验室验证过的 IoTDA IP，失败后回退域名解析 */
 static const char *g_route_target = "117.78.5.125";
@@ -186,7 +192,6 @@ int topic4_mqtt_publish_raw_payload(const char *payload, int payload_len)
 int topic4_mqtt_publish_features(const topic4_feature_t *feat)
 {
     char s_mean[20], s_rms[20], s_p2p[20], s_freq[20], s_amp[20], s_hf[20];
-    static char payload[384];
 
     topic4_fmt_fixed2(feat->mean, s_mean, sizeof(s_mean));
     topic4_fmt_fixed2(feat->rms, s_rms, sizeof(s_rms));
@@ -195,7 +200,7 @@ int topic4_mqtt_publish_features(const topic4_feature_t *feat)
     topic4_fmt_fixed2(feat->dom_amp, s_amp, sizeof(s_amp));
     topic4_fmt_fixed2(feat->hf_energy, s_hf, sizeof(s_hf));
 
-    int len = snprintf(payload, sizeof(payload),
+    int len = snprintf(g_shared_tx_buf, sizeof(g_shared_tx_buf),
         "{\"services\":[{\"service_id\":\"%s\",\"properties\":{"
         "\"mean\":%s,\"rms\":%s,\"peak_to_peak\":%s,"
         "\"dom_freq\":%s,\"dom_amp\":%s,\"hf_energy\":%s,"
@@ -204,15 +209,77 @@ int topic4_mqtt_publish_features(const topic4_feature_t *feat)
         s_mean, s_rms, s_p2p,
         s_freq, s_amp, s_hf,
         feat->alarm, (unsigned)feat->sample_rate_hz, (unsigned)feat->frame_id);
-    if (len <= 0 || len >= (int)sizeof(payload)) {
+    if (len <= 0 || len >= (int)sizeof(g_shared_tx_buf)) {
         return -2;
     }
 
-    int rc = topic4_mqtt_publish_raw_payload(payload, len);
+    int rc = topic4_mqtt_publish_raw_payload(g_shared_tx_buf, len);
     if (rc == 0) {
         printf("[T4][MQTT] pub_feat ok frame=%u mean=%s rms=%s dom_freq=%s hf=%s alarm=%d ok_cnt=%u\r\n",
                (unsigned)feat->frame_id, s_mean, s_rms, s_freq, s_hf,
                feat->alarm, (unsigned)g_pub_ok_count);
+    }
+    return rc;
+}
+
+/* 优化 4：原始波形固定分片编码并复用 g_shared_tx_buf 发送，记录单次发送内存峰值 */
+int topic4_mqtt_publish_wave_chunk(uint32_t frame_id,
+                                   uint32_t chunk_idx,
+                                   uint32_t chunk_total,
+                                   const int16_t *samples,
+                                   uint32_t sample_cnt)
+{
+    static const char hex_tbl[] = "0123456789ABCDEF";
+    char hex_data[(TOPIC4_WAVE_CHUNK_SAMPLES * 4U) + 4U];
+    uint8_t xor_chk = 0U;
+    uint32_t pos = 0U;
+
+    if (sample_cnt > TOPIC4_WAVE_CHUNK_SAMPLES) {
+        sample_cnt = TOPIC4_WAVE_CHUNK_SAMPLES;
+    }
+    for (uint32_t i = 0; i < sample_cnt; i++) {
+        uint16_t u = (uint16_t)samples[i];
+        uint8_t hi = (uint8_t)((u >> 8) & 0xFFU);
+        uint8_t lo = (uint8_t)(u & 0xFFU);
+        xor_chk ^= hi;
+        xor_chk ^= lo;
+        hex_data[pos++] = hex_tbl[(hi >> 4) & 0x0FU];
+        hex_data[pos++] = hex_tbl[hi & 0x0FU];
+        hex_data[pos++] = hex_tbl[(lo >> 4) & 0x0FU];
+        hex_data[pos++] = hex_tbl[lo & 0x0FU];
+    }
+    hex_data[pos++] = ':';
+    hex_data[pos++] = hex_tbl[(xor_chk >> 4) & 0x0FU];
+    hex_data[pos++] = hex_tbl[xor_chk & 0x0FU];
+    hex_data[pos] = '\0';
+
+    int len = snprintf(g_shared_tx_buf, sizeof(g_shared_tx_buf),
+        "{\"services\":[{\"service_id\":\"%s\",\"properties\":{"
+        "\"wave_frame_id\":%u,\"wave_chunk_idx\":%u,\"wave_chunk_total\":%u,"
+        "\"wave_chunk_data\":\"%s\"}}]}",
+        TOPIC4_SERVICE_ID, (unsigned)frame_id, (unsigned)chunk_idx,
+        (unsigned)chunk_total, hex_data);
+    if (len <= 0 || len >= (int)sizeof(g_shared_tx_buf)) {
+        g_chunk_fail_count++;
+        return -2;
+    }
+
+    LOS_MEM_POOL_STATUS st_before, st_after;
+    (void)LOS_MemInfoGet(m_aucSysMem0, &st_before);
+    int rc = topic4_mqtt_publish_raw_payload(g_shared_tx_buf, len);
+    (void)LOS_MemInfoGet(m_aucSysMem0, &st_after);
+
+    if (rc == 0) {
+        g_chunk_ok_count++;
+        int32_t delta = (int32_t)st_after.uwTotalUsedSize - (int32_t)st_before.uwTotalUsedSize;
+        printf("[T4][CHUNK] frame=%u chunk=%u/%u ok len=%d mem_before=%u mem_after=%u delta=%d tx_buf=%p\r\n",
+               (unsigned)frame_id, (unsigned)chunk_idx, (unsigned)chunk_total, len,
+               (unsigned)st_before.uwTotalUsedSize, (unsigned)st_after.uwTotalUsedSize,
+               (int)delta, (void *)g_shared_tx_buf);
+    } else {
+        g_chunk_fail_count++;
+        printf("[T4][CHUNK] frame=%u chunk=%u/%u fail rc=%d\r\n",
+               (unsigned)frame_id, (unsigned)chunk_idx, (unsigned)chunk_total, rc);
     }
     return rc;
 }
@@ -237,4 +304,14 @@ uint32_t topic4_mqtt_get_pub_ok_count(void)
 uint32_t topic4_mqtt_get_pub_fail_count(void)
 {
     return g_pub_fail_count;
+}
+
+uint32_t topic4_mqtt_get_chunk_ok_count(void)
+{
+    return g_chunk_ok_count;
+}
+
+uint32_t topic4_mqtt_get_chunk_fail_count(void)
+{
+    return g_chunk_fail_count;
 }

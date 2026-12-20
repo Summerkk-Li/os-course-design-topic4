@@ -2,7 +2,7 @@
 #define TOPIC4_CONFIG_H
 
 /* ====== 实验阶段标识（随每次 Git 提交演进） ====== */
-#define TOPIC4_STAGE_NAME           "OPT_3_STACK_WATERMARK_SIZING"
+#define TOPIC4_STAGE_NAME           "OPT_4_FINAL_ALL_OPTIMIZED"
 
 /* 静态内存池配置（全程零动态内存申请） */
 #define TOPIC4_DOUBLE_BUF_CNT       2U
@@ -43,6 +43,13 @@ typedef enum {
 #define TOPIC4_PUB_TOPIC            "$oc/devices/" CONFIG_DEVICE_ID "/sys/properties/report"
 #define TOPIC4_MQTT_KEEPALIVE_S     30
 #define TOPIC4_REPORT_INTERVAL_MS   2000U   /* 特征值上报周期 2 s */
+
+/* ====== 4.5 优化 4：原始波形固定分片 + 静态发送缓冲复用 ====== */
+#define TOPIC4_WAVE_CHUNK_SAMPLES   32U     /* 每片 32 个采样点 (128 HEX + :XOR2) */
+#define TOPIC4_WAVE_CHUNK_TOTAL     (TOPIC4_FRAME_LEN / TOPIC4_WAVE_CHUNK_SAMPLES) /* 8 片/帧 */
+#define TOPIC4_WAVE_CHUNK_GAP_MS    350U    /* 分片间隔 350 ms，避免云端限流 */
+#define TOPIC4_WAVE_UPLOAD_PERIOD_MS 10000U /* 每 10 s 触发一帧原始波形分片上传 */
+#define TOPIC4_SHARED_TX_BUF_SIZE   384U    /* 唯一复用静态发送缓冲大小 */
 
 /* ====== 5. 任务优先级与栈大小（优化 3：按实测栈高水位核算，确保峰值 <= 70%） ======
  * 实测依据 (LOS_TaskInfoGet):

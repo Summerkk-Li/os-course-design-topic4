@@ -62,6 +62,12 @@ static topic4_feature_t g_feat_pool[TOPIC4_FEAT_POOL_CNT];
 static volatile uint32_t g_feat_pool_head = 0U;
 static volatile uint32_t g_latest_feat_seq = 0U;
 
+/* 优化 4：静态原始波形分片上传快照缓冲（零动态分配） */
+static int16_t g_wave_tx_snap[TOPIC4_FRAME_LEN];
+static volatile uint32_t g_wave_tx_frame_id = 0U;
+static volatile int g_wave_tx_req = 0;
+static volatile int g_wave_tx_busy = 0;
+
 /* 故障 3 演示专用单缓冲对比辅助区（仅在触发 AT+T4F3 时使用） */
 static int16_t g_f3_ref_buf[TOPIC4_FRAME_LEN];
 static int16_t g_f3_torn_buf[TOPIC4_FRAME_LEN];
@@ -291,6 +297,13 @@ static void ctrl_compute_task(void *param)
             uint32_t rd_slot = g_ready_buf_idx;
             uint32_t fid = g_slot_frame_id[rd_slot];
             int f_flag = (int)g_slot_fault_flag[rd_slot];
+            /* 若通信任务请求原始波形分片快照，在安全读槽拷贝至静态快照区 */
+            if (g_wave_tx_req && !g_wave_tx_busy) {
+                memcpy(g_wave_tx_snap, g_pingpong_buf[rd_slot], sizeof(g_wave_tx_snap));
+                g_wave_tx_frame_id = fid;
+                g_wave_tx_busy = 1;
+                g_wave_tx_req = 0;
+            }
             uint32_t pool_slot = g_feat_pool_head % TOPIC4_FEAT_POOL_CNT;
             topic4_feature_t *feat = &g_feat_pool[pool_slot];
             topic4_vib_extract_features(g_pingpong_buf[rd_slot], fid, g_sample_rate_hz, f_flag, feat);
@@ -412,6 +425,7 @@ static void mqtt_comm_task(void *param)
     g_mqtt_phase = 3;
 
     uint64_t last_pub_ms = 0;
+    uint64_t last_wave_ms = 0;
     uint32_t report_round = 0;
     while (1) {
         if (!topic4_mqtt_is_connected()) {
@@ -435,6 +449,32 @@ static void mqtt_comm_task(void *param)
             osDelay(150U);
             continue;
         }
+
+        /* 优化 4：定期或按需触发原始波形固定分片（8片×32点，复用静态TX缓冲） */
+        if (g_run_mode == T4_MODE_NORMAL && !g_wave_tx_busy && !g_wave_tx_req &&
+            g_latest_feat_seq > 0 && (now_ms - last_wave_ms) >= TOPIC4_WAVE_UPLOAD_PERIOD_MS) {
+            last_wave_ms = now_ms;
+            g_wave_tx_req = 1;
+        }
+        if (g_wave_tx_busy) {
+            uint32_t wfid = g_wave_tx_frame_id;
+            uint32_t ok_chunks = 0U;
+            for (uint32_t c = 0; c < TOPIC4_WAVE_CHUNK_TOTAL; c++) {
+                const int16_t *seg = &g_wave_tx_snap[c * TOPIC4_WAVE_CHUNK_SAMPLES];
+                if (topic4_mqtt_publish_wave_chunk(wfid, c, TOPIC4_WAVE_CHUNK_TOTAL,
+                                                   seg, TOPIC4_WAVE_CHUNK_SAMPLES) == 0) {
+                    ok_chunks++;
+                }
+                osDelay(TOPIC4_WAVE_CHUNK_GAP_MS / 10U);
+            }
+            printf("[T4][CHUNK_DONE] frame=%u sent=%u/%u total_ok=%u total_fail=%u\r\n",
+                   (unsigned)wfid, (unsigned)ok_chunks, (unsigned)TOPIC4_WAVE_CHUNK_TOTAL,
+                   (unsigned)topic4_mqtt_get_chunk_ok_count(),
+                   (unsigned)topic4_mqtt_get_chunk_fail_count());
+            g_wave_tx_busy = 0;
+            print_mem_and_stack_stats();
+        }
+
         if (g_latest_feat_seq > 0 && (now_ms - last_pub_ms) >= TOPIC4_REPORT_INTERVAL_MS) {
             last_pub_ms = now_ms;
             uint32_t idx = (g_feat_pool_head - 1U) % TOPIC4_FEAT_POOL_CNT;
@@ -587,6 +627,13 @@ static at_ret_t at_t4_rate500(void)  { return at_t4_rate_set(500U); }
 static at_ret_t at_t4_rate1000(void) { return at_t4_rate_set(1000U); }
 static at_ret_t at_t4_rate2000(void) { return at_t4_rate_set(2000U); }
 
+static at_ret_t at_t4_wave(void)
+{
+    g_wave_tx_req = 1;
+    printf("[T4][OPT4] triggered on-demand chunked raw waveform upload (8x32 samples)\r\n");
+    return AT_RET_OK;
+}
+
 static const at_cmd_entry_t g_t4_at_table[] = {
     {.name = "T4STAT",   .cmd_id = 0xE100, .attribute = 0, .syntax = NULL, .cmd = at_t4_stat},
     {.name = "T4FAULT",  .cmd_id = 0xE101, .attribute = 0, .syntax = NULL, .cmd = at_t4_fault_toggle},
@@ -599,6 +646,7 @@ static const at_cmd_entry_t g_t4_at_table[] = {
     {.name = "T4R500",   .cmd_id = 0xE108, .attribute = 0, .syntax = NULL, .cmd = at_t4_rate500},
     {.name = "T4R1000",  .cmd_id = 0xE109, .attribute = 0, .syntax = NULL, .cmd = at_t4_rate1000},
     {.name = "T4R2000",  .cmd_id = 0xE10A, .attribute = 0, .syntax = NULL, .cmd = at_t4_rate2000},
+    {.name = "T4WAVE",   .cmd_id = 0xE10B, .attribute = 0, .syntax = NULL, .cmd = at_t4_wave},
 };
 
 static void topic4_entry(void)

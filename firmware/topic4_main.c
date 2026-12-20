@@ -26,6 +26,9 @@
 /* ====== 运行状态与统计量 ====== */
 static timer_handle_t g_sample_timer = NULL;
 static osSemaphoreId_t g_frame_ready_sem = NULL;
+static volatile topic4_mode_t g_run_mode = T4_MODE_NORMAL;
+static volatile uint64_t g_fault_mode_start_ms = 0;
+static volatile float g_f1_sink = 0.0f;
 static volatile int g_fault_mode = 0;           /* 0: 正常波形; 1: 轴承故障波形 */
 static volatile uint64_t g_last_btn_ms = 0;
 static volatile uint32_t g_sample_seq = 0;
@@ -100,6 +103,17 @@ static void sample_timer_isr(uintptr_t data)
 
     int16_t sample = topic4_vib_generate_sample(g_sample_seq++, TOPIC4_SAMPLE_RATE_HZ, g_fault_mode);
     g_frame_buf[g_write_idx++] = sample;
+
+    /* 强制故障 1：直接在采样中断中执行重度 DFT 频谱计算（单次阻塞数十 ms） */
+    if (g_run_mode == T4_MODE_FAULT1_ISR_FFT) {
+        uint64_t now_ms = uapi_tcxo_get_ms();
+        if (g_fault_mode_start_ms != 0 && (now_ms - g_fault_mode_start_ms) >= 24000U) {
+            g_run_mode = T4_MODE_NORMAL;
+        } else if ((g_write_idx & 0x0FU) == 0U) {
+            /* 每 16 个采样点在 ISR 内做完整 256 点朴素 DFT，造成连续丢点与协议栈饥饿 */
+            g_f1_sink = topic4_vib_heavy_dft_in_isr(g_frame_buf, TOPIC4_FRAME_LEN);
+        }
+    }
 
     if (g_write_idx >= TOPIC4_FRAME_LEN) {
         g_write_idx = 0;
@@ -263,9 +277,30 @@ static at_ret_t at_t4_fault_toggle(void)
     return AT_RET_OK;
 }
 
+static at_ret_t at_t4_norm(void)
+{
+    g_run_mode = T4_MODE_NORMAL;
+    printf("[T4][CTRL] mode -> NORMAL\r\n");
+    return AT_RET_OK;
+}
+
+static at_ret_t at_t4_f1(void)
+{
+    g_isr_dropped = 0;
+    g_isr_max_us = 0;
+    g_isr_sum_us = 0;
+    g_isr_count = 0;
+    g_fault_mode_start_ms = uapi_tcxo_get_ms();
+    g_run_mode = T4_MODE_FAULT1_ISR_FFT;
+    printf("[T4][F1] START: heavy DFT moved into 1kHz sampling ISR (auto-stop in 24s)\r\n");
+    return AT_RET_OK;
+}
+
 static const at_cmd_entry_t g_t4_at_table[] = {
     {.name = "T4STAT",  .cmd_id = 0xE100, .attribute = 0, .syntax = NULL, .cmd = at_t4_stat},
     {.name = "T4FAULT", .cmd_id = 0xE101, .attribute = 0, .syntax = NULL, .cmd = at_t4_fault_toggle},
+    {.name = "T4NORM",  .cmd_id = 0xE102, .attribute = 0, .syntax = NULL, .cmd = at_t4_norm},
+    {.name = "T4F1",    .cmd_id = 0xE103, .attribute = 0, .syntax = NULL, .cmd = at_t4_f1},
 };
 
 static void topic4_entry(void)

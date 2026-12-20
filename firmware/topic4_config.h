@@ -2,7 +2,13 @@
 #define TOPIC4_CONFIG_H
 
 /* ====== 实验阶段标识（随每次 Git 提交演进） ====== */
-#define TOPIC4_STAGE_NAME           "BASELINE_LINK_VERIFY"
+#define TOPIC4_STAGE_NAME           "FAULT_1_ISR_SPECTRUM"
+
+/* 运行模式定义（支持 AT 命令现场触发任意故障场景，用于复现与答辩演示） */
+typedef enum {
+    T4_MODE_NORMAL = 0,
+    T4_MODE_FAULT1_ISR_FFT = 1,
+} topic4_mode_t;
 
 /* ====== 1. 板载硬件引脚（BearPi-Pico H3863 简化版） ====== */
 #define TOPIC4_LED_PIN              2
@@ -27,7 +33,7 @@
 #define TOPIC4_WIFI_PWD             "z12345678"
 #define TOPIC4_SERVICE_ID           "VibrationMonitor"
 #define TOPIC4_PUB_TOPIC            "$oc/devices/" CONFIG_DEVICE_ID "/sys/properties/report"
-#define TOPIC4_MQTT_KEEPALIVE_S     30
+#define TOPIC4_MQTT_KEEPALIVE_S     15
 #define TOPIC4_REPORT_INTERVAL_MS   2000U   /* 特征值上报周期 2 s */
 
 /* ====== 5. 任务优先级与栈大小（基线初值） ====== */

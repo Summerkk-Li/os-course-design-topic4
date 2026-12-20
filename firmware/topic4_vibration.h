@@ -30,6 +30,9 @@ void topic4_vib_extract_features(const int16_t *samples,
                                  int fault_mode,
                                  topic4_feature_t *out);
 
+/* 故障 1 构造用：直接 O(N^2) 朴素 DFT 频谱计算（错误放入采样中断中执行） */
+float topic4_vib_heavy_dft_in_isr(const int16_t *samples, uint32_t len);
+
 /* 将非负浮点格式化为 "整数.两位小数"（避免嵌入式 printf %f 依赖与栈开销） */
 void topic4_fmt_fixed2(float val, char *buf, uint32_t buf_len);
 

@@ -235,3 +235,24 @@ void topic4_fmt_fixed2(float val, char *buf, uint32_t buf_len)
     uint32_t scaled = (uint32_t)(val * 100.0f + 0.5f);
     (void)snprintf(buf, buf_len, "%u.%02u", (unsigned)(scaled / 100U), (unsigned)(scaled % 100U));
 }
+
+/* 强制故障 1：把重度 O(N^2) DFT 频谱计算直接放在采样中断上下文执行，挤占 CPU */
+float topic4_vib_heavy_dft_in_isr(const int16_t *samples, uint32_t len)
+{
+    float peak = 0.0f;
+    for (uint32_t k = 1; k < (len / 2U); k++) {
+        float re = 0.0f;
+        float im = 0.0f;
+        for (uint32_t n = 0; n < len; n++) {
+            uint32_t idx = (k * n * LUT_SIZE) / len;
+            float x = (float)samples[n] - 500.0f;
+            re += x * lut_cos(idx);
+            im -= x * lut_sin(idx);
+        }
+        float mag = re * re + im * im;
+        if (mag > peak) {
+            peak = mag;
+        }
+    }
+    return peak;
+}

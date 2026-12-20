@@ -77,20 +77,27 @@ STATE: dict[str, Any] = {
 
 def http_json_request(method: str, url: str, headers: dict[str, str], body: dict | None = None) -> tuple[int, dict, Any]:
     data = json.dumps(body).encode("utf-8") if body is not None else None
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
     ctx = ssl.create_default_context()
-    try:
-        with urllib.request.urlopen(req, timeout=10, context=ctx) as resp:
-            raw = resp.read().decode("utf-8", errors="replace")
-            resp_headers = {k.lower(): v for k, v in resp.headers.items()}
-            return resp.status, resp_headers, json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as e:
-        raw = e.read().decode("utf-8", errors="replace")
+    last_err = ""
+    for attempt in range(2):
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
         try:
-            payload = json.loads(raw)
-        except Exception:
-            payload = {"raw_error": raw}
-        return e.code, {}, payload
+            with urllib.request.urlopen(req, timeout=10, context=ctx) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                resp_headers = {k.lower(): v for k, v in resp.headers.items()}
+                return resp.status, resp_headers, json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode("utf-8", errors="replace")
+            try:
+                payload = json.loads(raw)
+            except Exception:
+                payload = {"raw_error": raw}
+            return e.code, {}, payload
+        except Exception as e:
+            last_err = str(e)
+            if attempt == 0:
+                time.sleep(0.3)
+    return 0, {}, {"network_error": last_err}
 
 
 def sign_hwc_aksk(method: str, url: str, headers: dict[str, str], ak: str, sk: str,

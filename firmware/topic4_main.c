@@ -1,0 +1,317 @@
+/**
+ * 操作系统课程设计 —— 课题四：工业设备预测性维护边缘节点
+ * 阶段：BASELINE（端-云真实链路与 1 kHz 振动特征提取基线）
+ */
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+
+#include "cmsis_os2.h"
+#include "app_init.h"
+#include "soc_osal.h"
+#include "pinctrl.h"
+#include "gpio.h"
+#include "tcxo.h"
+#include "timer.h"
+#include "chip_core_irq.h"
+#include "wifi_connect.h"
+#include "los_memory.h"
+#include "los_task.h"
+#include "at.h"
+
+#include "topic4_config.h"
+#include "topic4_vibration.h"
+#include "topic4_mqtt.h"
+
+/* ====== 运行状态与统计量 ====== */
+static timer_handle_t g_sample_timer = NULL;
+static osSemaphoreId_t g_frame_ready_sem = NULL;
+static volatile int g_fault_mode = 0;           /* 0: 正常波形; 1: 轴承故障波形 */
+static volatile uint64_t g_last_btn_ms = 0;
+static volatile uint32_t g_sample_seq = 0;
+static volatile uint32_t g_write_idx = 0;
+static volatile uint32_t g_frame_seq = 0;
+
+/* 中断耗时与丢点统计 */
+static volatile uint32_t g_isr_count = 0;
+static volatile uint32_t g_isr_dropped = 0;
+static volatile uint32_t g_isr_max_us = 0;
+static volatile uint64_t g_isr_sum_us = 0;
+static volatile uint64_t g_isr_last_us = 0;
+
+/* 基线帧缓冲 */
+static int16_t g_frame_buf[TOPIC4_FRAME_LEN];
+static topic4_feature_t g_latest_feat;
+static volatile uint32_t g_latest_feat_seq = 0;
+
+/* 任务 ID 与状态记录 */
+static volatile UINT32 g_ctrl_task_id = 0xFFFFFFFFU;
+static volatile UINT32 g_mqtt_task_id = 0xFFFFFFFFU;
+static volatile int g_mqtt_phase = 0; /* 0:init 1:wifi 2:mqtt_conn 3:online */
+
+/* 内存峰值追踪 */
+static uint32_t g_mem_min_used = 0xFFFFFFFFU;
+static uint32_t g_mem_max_used = 0U;
+
+static void led_init(void)
+{
+    uapi_pin_set_mode(TOPIC4_LED_PIN, PIN_MODE_0);
+    uapi_gpio_set_dir(TOPIC4_LED_PIN, GPIO_DIRECTION_OUTPUT);
+    uapi_gpio_set_val(TOPIC4_LED_PIN, TOPIC4_LED_OFF);
+}
+
+static void button_isr(pin_t pin, uintptr_t param)
+{
+    (void)pin;
+    (void)param;
+    uint64_t now = uapi_tcxo_get_ms();
+    if (g_last_btn_ms != 0 && (now - g_last_btn_ms) < TOPIC4_BUTTON_DEBOUNCE_MS) {
+        return;
+    }
+    g_last_btn_ms = now;
+    g_fault_mode = !g_fault_mode;
+}
+
+static void button_init(void)
+{
+    uapi_pin_set_mode(TOPIC4_BUTTON_PIN, PIN_MODE_0);
+    uapi_pin_set_pull(TOPIC4_BUTTON_PIN, PIN_PULL_TYPE_UP);
+    uapi_gpio_set_dir(TOPIC4_BUTTON_PIN, GPIO_DIRECTION_INPUT);
+    uapi_gpio_register_isr_func(TOPIC4_BUTTON_PIN, GPIO_INTERRUPT_FALLING_EDGE, button_isr);
+}
+
+/* ====== 1 kHz 硬件定时采样中断 ====== */
+static void sample_timer_isr(uintptr_t data)
+{
+    (void)data;
+    uint64_t t_enter = uapi_tcxo_get_us();
+
+    /* 按真实时间间隔估算丢点数 */
+    if (g_isr_last_us != 0 && t_enter > g_isr_last_us) {
+        uint64_t delta = t_enter - g_isr_last_us;
+        if (delta > (TOPIC4_SAMPLE_PERIOD_US + 500U)) {
+            uint32_t missed = (uint32_t)((delta - 500U) / TOPIC4_SAMPLE_PERIOD_US);
+            if (missed > 0) {
+                g_isr_dropped += (missed - 1U);
+            }
+        }
+    }
+    g_isr_last_us = t_enter;
+
+    int16_t sample = topic4_vib_generate_sample(g_sample_seq++, TOPIC4_SAMPLE_RATE_HZ, g_fault_mode);
+    g_frame_buf[g_write_idx++] = sample;
+
+    if (g_write_idx >= TOPIC4_FRAME_LEN) {
+        g_write_idx = 0;
+        g_frame_seq++;
+        if (g_frame_ready_sem != NULL) {
+            (void)osSemaphoreRelease(g_frame_ready_sem);
+        }
+    }
+
+    uint64_t t_exit = uapi_tcxo_get_us();
+    uint32_t dur = (uint32_t)(t_exit - t_enter);
+    g_isr_count++;
+    g_isr_sum_us += dur;
+    if (dur > g_isr_max_us) {
+        g_isr_max_us = dur;
+    }
+
+    /* 重装下一次 1 kHz 定时中断 */
+    (void)uapi_timer_start(g_sample_timer, TOPIC4_SAMPLE_PERIOD_US, sample_timer_isr, 0);
+}
+
+static void print_mem_and_stack_stats(void)
+{
+    LOS_MEM_POOL_STATUS st;
+    if (LOS_MemInfoGet(m_aucSysMem0, &st) == LOS_OK) {
+        if (st.uwTotalUsedSize < g_mem_min_used) {
+            g_mem_min_used = st.uwTotalUsedSize;
+        }
+        if (st.uwTotalUsedSize > g_mem_max_used) {
+            g_mem_max_used = st.uwTotalUsedSize;
+        }
+        uint32_t span = (g_mem_max_used >= g_mem_min_used) ? (g_mem_max_used - g_mem_min_used) : 0;
+        uint32_t fluc_x100 = (g_mem_min_used > 0) ? (uint32_t)(((uint64_t)span * 10000ULL) / g_mem_min_used) : 0;
+        printf("[T4][MEM] used=%u free=%u max_free_blk=%u used_blks=%u free_blks=%u peak=%u fluc=%u.%02u%%\r\n",
+               (unsigned)st.uwTotalUsedSize, (unsigned)st.uwTotalFreeSize,
+               (unsigned)st.uwMaxFreeNodeSize, (unsigned)st.uwUsedNodeNum,
+               (unsigned)st.uwFreeNodeNum, (unsigned)g_mem_max_used,
+               (unsigned)(fluc_x100 / 100U), (unsigned)(fluc_x100 % 100U));
+    }
+
+    UINT32 ids[2] = {g_ctrl_task_id, g_mqtt_task_id};
+    for (int i = 0; i < 2; i++) {
+        if (ids[i] == 0xFFFFFFFFU) {
+            continue;
+        }
+        TSK_INFO_S info;
+        if (LOS_TaskInfoGet(ids[i], &info) == LOS_OK) {
+            uint32_t pct_x10 = (info.uwStackSize > 0)
+                ? (uint32_t)(((uint64_t)info.uwPeakUsed * 1000ULL) / info.uwStackSize) : 0;
+            printf("[T4][STACK] task=%s size=%u curr=%u peak=%u ratio=%u.%u%% ovf=%u\r\n",
+                   info.acName, (unsigned)info.uwStackSize, (unsigned)info.uwCurrUsed,
+                   (unsigned)info.uwPeakUsed, (unsigned)(pct_x10 / 10U), (unsigned)(pct_x10 % 10U),
+                   (unsigned)info.bOvf);
+        }
+    }
+}
+
+/* ====== 特征提取任务 ====== */
+static void ctrl_compute_task(void *param)
+{
+    (void)param;
+    g_ctrl_task_id = LOS_CurTaskIDGet();
+    printf("[T4][BOOT] stage=%s fs=%uHz frame=%u ctrl_tid=%u\r\n",
+           TOPIC4_STAGE_NAME, (unsigned)TOPIC4_SAMPLE_RATE_HZ,
+           (unsigned)TOPIC4_FRAME_LEN, (unsigned)g_ctrl_task_id);
+
+    while (1) {
+        if (osSemaphoreAcquire(g_frame_ready_sem, 100U) == osOK) {
+            topic4_feature_t feat;
+            topic4_vib_extract_features(g_frame_buf, g_frame_seq, TOPIC4_SAMPLE_RATE_HZ, g_fault_mode, &feat);
+            g_latest_feat = feat;
+            g_latest_feat_seq = feat.frame_id;
+
+            uapi_gpio_set_val(TOPIC4_LED_PIN, feat.alarm ? TOPIC4_LED_ON : TOPIC4_LED_OFF);
+
+            if ((feat.frame_id % 4U) == 0U) {
+                char s_mean[20], s_rms[20], s_freq[20], s_amp[20], s_hf[20];
+                topic4_fmt_fixed2(feat.mean, s_mean, sizeof(s_mean));
+                topic4_fmt_fixed2(feat.rms, s_rms, sizeof(s_rms));
+                topic4_fmt_fixed2(feat.dom_freq, s_freq, sizeof(s_freq));
+                topic4_fmt_fixed2(feat.dom_amp, s_amp, sizeof(s_amp));
+                topic4_fmt_fixed2(feat.hf_energy, s_hf, sizeof(s_hf));
+                uint32_t isr_avg = (g_isr_count > 0) ? (uint32_t)(g_isr_sum_us / g_isr_count) : 0;
+
+                printf("[T4][FEAT] frame=%u fault=%u mean=%s rms=%s freq=%sHz amp=%s hf=%s alarm=%d calc=%uus\r\n",
+                       (unsigned)feat.frame_id, (unsigned)feat.fault_injected,
+                       s_mean, s_rms, s_freq, s_amp, s_hf,
+                       feat.alarm, (unsigned)feat.calc_time_us);
+                printf("[T4][ISR] cnt=%u dropped=%u avg=%uus max=%uus mqtt_phase=%d\r\n",
+                       (unsigned)g_isr_count, (unsigned)g_isr_dropped,
+                       (unsigned)isr_avg, (unsigned)g_isr_max_us, g_mqtt_phase);
+            }
+        }
+    }
+}
+
+/* ====== Wi-Fi & MQTT 上报任务 ====== */
+static void mqtt_comm_task(void *param)
+{
+    (void)param;
+    g_mqtt_task_id = LOS_CurTaskIDGet();
+    g_mqtt_phase = 1;
+
+    printf("[T4][MQTT] connecting Wi-Fi ssid=%s ...\r\n", TOPIC4_WIFI_SSID);
+    wifi_connect(TOPIC4_WIFI_SSID, TOPIC4_WIFI_PWD);
+    g_mqtt_phase = 2;
+    printf("[T4][MQTT] Wi-Fi connected, connecting Huawei IoTDA...\r\n");
+
+    while (topic4_mqtt_init_and_connect() != 0) {
+        printf("[T4][MQTT] retry connect in 3s...\r\n");
+        osDelay(300U);
+    }
+    g_mqtt_phase = 3;
+
+    uint64_t last_pub_ms = 0;
+    uint32_t report_round = 0;
+    while (1) {
+        if (!topic4_mqtt_is_connected()) {
+            g_mqtt_phase = 2;
+            (void)topic4_mqtt_reconnect();
+            if (topic4_mqtt_is_connected()) {
+                g_mqtt_phase = 3;
+            }
+            osDelay(100U);
+            continue;
+        }
+
+        uint64_t now_ms = uapi_tcxo_get_ms();
+        if (g_latest_feat_seq > 0 && (now_ms - last_pub_ms) >= TOPIC4_REPORT_INTERVAL_MS) {
+            last_pub_ms = now_ms;
+            topic4_feature_t snap = g_latest_feat;
+            (void)topic4_mqtt_publish_features(&snap);
+            report_round++;
+            if ((report_round % 2U) == 0U) {
+                print_mem_and_stack_stats();
+            }
+        }
+        osDelay(20U);
+    }
+}
+
+static at_ret_t at_t4_stat(void)
+{
+    uint32_t isr_avg = (g_isr_count > 0) ? (uint32_t)(g_isr_sum_us / g_isr_count) : 0;
+    printf("[T4][STAT] stage=%s fault_wave=%d mqtt_phase=%d pub_ok=%u pub_fail=%u disc=%u\r\n",
+           TOPIC4_STAGE_NAME, g_fault_mode, g_mqtt_phase,
+           (unsigned)topic4_mqtt_get_pub_ok_count(),
+           (unsigned)topic4_mqtt_get_pub_fail_count(),
+           (unsigned)topic4_mqtt_get_disconnect_count());
+    printf("[T4][ISR] cnt=%u dropped=%u avg=%uus max=%uus mqtt_phase=%d\r\n",
+           (unsigned)g_isr_count, (unsigned)g_isr_dropped,
+           (unsigned)isr_avg, (unsigned)g_isr_max_us, g_mqtt_phase);
+    print_mem_and_stack_stats();
+    return AT_RET_OK;
+}
+
+static at_ret_t at_t4_fault_toggle(void)
+{
+    g_fault_mode = !g_fault_mode;
+    printf("[T4][CTRL] fault_wave toggled -> %d\r\n", g_fault_mode);
+    return AT_RET_OK;
+}
+
+static const at_cmd_entry_t g_t4_at_table[] = {
+    {.name = "T4STAT",  .cmd_id = 0xE100, .attribute = 0, .syntax = NULL, .cmd = at_t4_stat},
+    {.name = "T4FAULT", .cmd_id = 0xE101, .attribute = 0, .syntax = NULL, .cmd = at_t4_fault_toggle},
+};
+
+static void topic4_entry(void)
+{
+    uapi_pin_init();
+    uapi_gpio_init();
+    uapi_tcxo_init();
+    led_init();
+    button_init();
+    topic4_vib_init();
+    (void)uapi_at_cmd_table_register(g_t4_at_table,
+                                     (uint32_t)(sizeof(g_t4_at_table) / sizeof(g_t4_at_table[0])), 0);
+
+    g_frame_ready_sem = osSemaphoreNew(4U, 0U, NULL);
+    if (g_frame_ready_sem == NULL) {
+        printf("[T4][ERR] create semaphore failed\r\n");
+        return;
+    }
+
+    osThreadAttr_t ctrl_attr = {
+        .name = "t4_ctrl",
+        .stack_size = TOPIC4_CTRL_TASK_STACK,
+        .priority = TOPIC4_CTRL_TASK_PRIO,
+    };
+    osThreadAttr_t mqtt_attr = {
+        .name = "t4_mqtt",
+        .stack_size = TOPIC4_MQTT_TASK_STACK,
+        .priority = TOPIC4_MQTT_TASK_PRIO,
+    };
+
+    if (osThreadNew(ctrl_compute_task, NULL, &ctrl_attr) == NULL) {
+        printf("[T4][ERR] create ctrl task failed\r\n");
+        return;
+    }
+    if (osThreadNew(mqtt_comm_task, NULL, &mqtt_attr) == NULL) {
+        printf("[T4][ERR] create mqtt task failed\r\n");
+        return;
+    }
+
+    uapi_timer_init();
+    uapi_timer_adapter(TOPIC4_TIMER_INDEX, TIMER_1_IRQN, TOPIC4_TIMER_PRIO);
+    if (uapi_timer_create(TOPIC4_TIMER_INDEX, &g_sample_timer) == ERRCODE_SUCC) {
+        (void)uapi_timer_start(g_sample_timer, TOPIC4_SAMPLE_PERIOD_US, sample_timer_isr, 0);
+    } else {
+        printf("[T4][ERR] create hardware timer failed\r\n");
+    }
+}
+
+app_run(topic4_entry);

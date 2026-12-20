@@ -1,0 +1,39 @@
+#ifndef TOPIC4_CONFIG_H
+#define TOPIC4_CONFIG_H
+
+/* ====== 实验阶段标识（随每次 Git 提交演进） ====== */
+#define TOPIC4_STAGE_NAME           "BASELINE_LINK_VERIFY"
+
+/* ====== 1. 板载硬件引脚（BearPi-Pico H3863 简化版） ====== */
+#define TOPIC4_LED_PIN              2
+#define TOPIC4_BUTTON_PIN           0
+#define TOPIC4_LED_ON               GPIO_LEVEL_HIGH
+#define TOPIC4_LED_OFF              GPIO_LEVEL_LOW
+#define TOPIC4_BUTTON_DEBOUNCE_MS   200U
+
+/* ====== 2. 硬件定时采样参数（1 kHz，可配置） ====== */
+#define TOPIC4_SAMPLE_RATE_HZ       1000U
+#define TOPIC4_SAMPLE_PERIOD_US     (1000000U / TOPIC4_SAMPLE_RATE_HZ)
+#define TOPIC4_FRAME_LEN            256U    /* 256 点/帧，1 kHz 下每帧 256 ms */
+#define TOPIC4_TIMER_INDEX          1
+#define TOPIC4_TIMER_PRIO           1
+
+/* ====== 3. 故障检测与预警阈值 ====== */
+#define TOPIC4_HF_ALARM_THRESHOLD   350.0f  /* 高频带（>180 Hz）能量预警阈值 */
+#define TOPIC4_RMS_ALARM_THRESHOLD  55.0f   /* 振动 RMS 预警阈值 */
+
+/* ====== 4. Wi-Fi 与华为云 IoTDA 参数 ====== */
+#define TOPIC4_WIFI_SSID            "Magic6_Pro"
+#define TOPIC4_WIFI_PWD             "z12345678"
+#define TOPIC4_SERVICE_ID           "VibrationMonitor"
+#define TOPIC4_PUB_TOPIC            "$oc/devices/" CONFIG_DEVICE_ID "/sys/properties/report"
+#define TOPIC4_MQTT_KEEPALIVE_S     30
+#define TOPIC4_REPORT_INTERVAL_MS   2000U   /* 特征值上报周期 2 s */
+
+/* ====== 5. 任务优先级与栈大小（基线初值） ====== */
+#define TOPIC4_CTRL_TASK_PRIO       (osPriority_t)(14)
+#define TOPIC4_CTRL_TASK_STACK      0x2000U
+#define TOPIC4_MQTT_TASK_PRIO       (osPriority_t)(13)
+#define TOPIC4_MQTT_TASK_STACK      0x3000U
+
+#endif /* TOPIC4_CONFIG_H */

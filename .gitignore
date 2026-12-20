@@ -1,0 +1,16 @@
+# Secrets & local credentials (never commit)
+*local*.h
+*.env
+.env
+iotda_credentials.json
+
+# Python / build artifacts
+__pycache__/
+*.pyc
+.venv/
+*.fwpkg
+*.elf
+*.bin
+*.map
+*.o
+.DS_Store

@@ -45,6 +45,8 @@ static volatile uint64_t g_isr_last_us = 0;
 
 /* 基线帧缓冲 */
 static int16_t g_frame_buf[TOPIC4_FRAME_LEN];
+static int16_t g_f3_ref_buf[TOPIC4_FRAME_LEN];
+static int16_t g_f3_torn_buf[TOPIC4_FRAME_LEN];
 static topic4_feature_t g_latest_feat;
 static volatile uint32_t g_latest_feat_seq = 0;
 
@@ -102,7 +104,13 @@ static void sample_timer_isr(uintptr_t data)
     }
     g_isr_last_us = t_enter;
 
-    int16_t sample = topic4_vib_generate_sample(g_sample_seq++, TOPIC4_SAMPLE_RATE_HZ, g_fault_mode);
+    int sample_fault = g_fault_mode;
+    /* 故障 3：帧间波形模式交替，便于凸显单缓冲无同步中途被下一帧覆盖产生的频谱撕裂 */
+    if (g_run_mode == T4_MODE_FAULT3_SINGLE_BUF_RACE) {
+        sample_fault = (g_frame_seq & 1U) ? 1 : 0;
+    }
+
+    int16_t sample = topic4_vib_generate_sample(g_sample_seq++, TOPIC4_SAMPLE_RATE_HZ, sample_fault);
     g_frame_buf[g_write_idx++] = sample;
 
     /* 强制故障 1：直接在采样中断中执行重度 DFT 频谱计算（单次阻塞数十 ms） */
@@ -117,6 +125,10 @@ static void sample_timer_isr(uintptr_t data)
     }
 
     if (g_write_idx >= TOPIC4_FRAME_LEN) {
+        if (g_run_mode == T4_MODE_FAULT3_SINGLE_BUF_RACE) {
+            /* 仅保存满帧瞬间的干净真值用于实验对比，不用于计算路径 */
+            memcpy(g_f3_ref_buf, g_frame_buf, sizeof(g_frame_buf));
+        }
         g_write_idx = 0;
         g_frame_seq++;
         if (g_frame_ready_sem != NULL) {
@@ -207,6 +219,46 @@ static void ctrl_compute_task(void *param)
                            (unsigned)g_f2_alloc_cnt, (void *)dyn_buf, (unsigned)elapsed_ms,
                            (unsigned)st.uwTotalUsedSize, (unsigned)st.uwTotalFreeSize,
                            (unsigned)st.uwMaxFreeNodeSize);
+                }
+            }
+
+            /* 强制故障 3：单缓冲无同步，计算任务直接分步读取正在被采样中断覆盖的同一块缓冲 */
+            if (g_run_mode == T4_MODE_FAULT3_SINGLE_BUF_RACE) {
+                uint64_t now_ms = uapi_tcxo_get_ms();
+                if (g_fault_mode_start_ms != 0 && (now_ms - g_fault_mode_start_ms) >= 16000U) {
+                    g_run_mode = T4_MODE_NORMAL;
+                    printf("[T4][F3] DONE: auto-exit back to NORMAL\r\n");
+                } else {
+                    uint32_t fid = g_frame_seq;
+                    /* 无任何锁/双缓冲保护，边处理边被 1 kHz 采样中断写入覆盖 */
+                    for (uint32_t i = 0; i < TOPIC4_FRAME_LEN; i++) {
+                        g_f3_torn_buf[i] = g_frame_buf[i];
+                        if ((i & 0x1FU) == 0x1FU) {
+                            osDelay(2U); /* 20 ms 耗时窗口内约 20 个新采样点覆盖单缓冲 */
+                        }
+                    }
+                    uint32_t overwritten = 0;
+                    for (uint32_t i = 0; i < TOPIC4_FRAME_LEN; i++) {
+                        if (g_f3_torn_buf[i] != g_f3_ref_buf[i]) {
+                            overwritten++;
+                        }
+                    }
+                    topic4_feature_t ref_feat, torn_feat;
+                    topic4_vib_extract_features(g_f3_ref_buf, fid, TOPIC4_SAMPLE_RATE_HZ, 0, &ref_feat);
+                    topic4_vib_extract_features(g_f3_torn_buf, fid, TOPIC4_SAMPLE_RATE_HZ, 0, &torn_feat);
+                    g_latest_feat = torn_feat;
+                    g_latest_feat_seq = torn_feat.frame_id;
+
+                    char r_rms[16], r_f[16], r_hf[16], t_rms[16], t_f[16], t_hf[16];
+                    topic4_fmt_fixed2(ref_feat.rms, r_rms, sizeof(r_rms));
+                    topic4_fmt_fixed2(ref_feat.dom_freq, r_f, sizeof(r_f));
+                    topic4_fmt_fixed2(ref_feat.hf_energy, r_hf, sizeof(r_hf));
+                    topic4_fmt_fixed2(torn_feat.rms, t_rms, sizeof(t_rms));
+                    topic4_fmt_fixed2(torn_feat.dom_freq, t_f, sizeof(t_f));
+                    topic4_fmt_fixed2(torn_feat.hf_energy, t_hf, sizeof(t_hf));
+                    printf("[T4][F3] RACE frame=%u overwritten=%u/256 ref(rms=%s f=%sHz hf=%s) vs torn(rms=%s f=%sHz hf=%s)\r\n",
+                           (unsigned)fid, (unsigned)overwritten, r_rms, r_f, r_hf, t_rms, t_f, t_hf);
+                    continue;
                 }
             }
 
@@ -333,12 +385,21 @@ static at_ret_t at_t4_f2(void)
     return AT_RET_OK;
 }
 
+static at_ret_t at_t4_f3(void)
+{
+    g_fault_mode_start_ms = uapi_tcxo_get_ms();
+    g_run_mode = T4_MODE_FAULT3_SINGLE_BUF_RACE;
+    printf("[T4][F3] START: single buffer shared by ISR & compute without sync (auto-stop in 16s)\r\n");
+    return AT_RET_OK;
+}
+
 static const at_cmd_entry_t g_t4_at_table[] = {
     {.name = "T4STAT",  .cmd_id = 0xE100, .attribute = 0, .syntax = NULL, .cmd = at_t4_stat},
     {.name = "T4FAULT", .cmd_id = 0xE101, .attribute = 0, .syntax = NULL, .cmd = at_t4_fault_toggle},
     {.name = "T4NORM",  .cmd_id = 0xE102, .attribute = 0, .syntax = NULL, .cmd = at_t4_norm},
     {.name = "T4F1",    .cmd_id = 0xE103, .attribute = 0, .syntax = NULL, .cmd = at_t4_f1},
     {.name = "T4F2",    .cmd_id = 0xE104, .attribute = 0, .syntax = NULL, .cmd = at_t4_f2},
+    {.name = "T4F3",    .cmd_id = 0xE105, .attribute = 0, .syntax = NULL, .cmd = at_t4_f3},
 };
 
 static void topic4_entry(void)

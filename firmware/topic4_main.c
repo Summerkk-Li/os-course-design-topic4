@@ -477,6 +477,54 @@ static at_ret_t at_t4_f4(void)
     return AT_RET_OK;
 }
 
+/* 强制故障 5：用明显低于实际使用量的任务栈(768B)运行特征计算任务，复现栈溢出 */
+__attribute__((noinline))
+static void f5_recursive_frame_work(int depth, UINT32 tid)
+{
+    volatile uint8_t local_pad[224];
+    for (uint32_t i = 0; i < sizeof(local_pad); i++) {
+        local_pad[i] = (uint8_t)(depth + i);
+    }
+
+    TSK_INFO_S info;
+    if (LOS_TaskInfoGet(tid, &info) == LOS_OK) {
+        uint32_t pct_x10 = (info.uwStackSize > 0U)
+            ? (uint32_t)(((uint64_t)info.uwPeakUsed * 1000ULL) / info.uwStackSize) : 0U;
+        printf("[T4][F5] depth=%d task=%s size=%u curr=%u peak=%u ratio=%u.%u%% ovf=%u pad0=%u\r\n",
+               depth, info.acName, (unsigned)info.uwStackSize, (unsigned)info.uwCurrUsed,
+               (unsigned)info.uwPeakUsed, (unsigned)(pct_x10 / 10U), (unsigned)(pct_x10 % 10U),
+               (unsigned)info.bOvf, (unsigned)local_pad[0]);
+    }
+    osDelay(30U);
+    if (depth < 5) {
+        f5_recursive_frame_work(depth + 1, tid);
+    }
+}
+
+static void f5_small_stack_task(void *param)
+{
+    (void)param;
+    UINT32 tid = LOS_CurTaskIDGet();
+    printf("[T4][F5] small-stack task started tid=%u allocated_stack=768B\r\n", (unsigned)tid);
+    osDelay(20U);
+    f5_recursive_frame_work(1, tid);
+    printf("[T4][F5] task finished\r\n");
+}
+
+static at_ret_t at_t4_f5(void)
+{
+    printf("[T4][F5] START: creating compute task with undersized stack=0x300 (768B)\r\n");
+    osThreadAttr_t f5_attr = {
+        .name = "t4_f5_small",
+        .stack_size = 0x300U,
+        .priority = (osPriority_t)(15),
+    };
+    if (osThreadNew(f5_small_stack_task, NULL, &f5_attr) == NULL) {
+        printf("[T4][F5] create small-stack task failed\r\n");
+    }
+    return AT_RET_OK;
+}
+
 static const at_cmd_entry_t g_t4_at_table[] = {
     {.name = "T4STAT",  .cmd_id = 0xE100, .attribute = 0, .syntax = NULL, .cmd = at_t4_stat},
     {.name = "T4FAULT", .cmd_id = 0xE101, .attribute = 0, .syntax = NULL, .cmd = at_t4_fault_toggle},
@@ -485,6 +533,7 @@ static const at_cmd_entry_t g_t4_at_table[] = {
     {.name = "T4F2",    .cmd_id = 0xE104, .attribute = 0, .syntax = NULL, .cmd = at_t4_f2},
     {.name = "T4F3",    .cmd_id = 0xE105, .attribute = 0, .syntax = NULL, .cmd = at_t4_f3},
     {.name = "T4F4",    .cmd_id = 0xE106, .attribute = 0, .syntax = NULL, .cmd = at_t4_f4},
+    {.name = "T4F5",    .cmd_id = 0xE107, .attribute = 0, .syntax = NULL, .cmd = at_t4_f5},
 };
 
 static void topic4_entry(void)

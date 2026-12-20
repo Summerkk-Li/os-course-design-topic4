@@ -2,7 +2,7 @@
 #define TOPIC4_CONFIG_H
 
 /* ====== 实验阶段标识（随每次 Git 提交演进） ====== */
-#define TOPIC4_STAGE_NAME           "FAULT_4_BIG_PACKET_SPIKE"
+#define TOPIC4_STAGE_NAME           "FAULT_5_STACK_OVERFLOW"
 
 /* 运行模式定义（支持 AT 命令现场触发任意故障场景，用于复现与答辩演示） */
 typedef enum {
@@ -11,6 +11,7 @@ typedef enum {
     T4_MODE_FAULT2_MALLOC_FAIL = 2,
     T4_MODE_FAULT3_SINGLE_BUF_RACE = 3,
     T4_MODE_FAULT4_BIG_PACKET = 4,
+    T4_MODE_FAULT5_STACK_OVF = 5,
 } topic4_mode_t;
 
 /* ====== 1. 板载硬件引脚（BearPi-Pico H3863 简化版） ====== */

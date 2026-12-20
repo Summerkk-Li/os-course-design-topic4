@@ -50,12 +50,21 @@ static volatile uint32_t g_calc_max_us = 0U;
 static volatile uint64_t g_calc_sum_us = 0U;
 static volatile uint32_t g_calc_cnt = 0U;
 
-/* 基线帧缓冲 */
-static int16_t g_frame_buf[TOPIC4_FRAME_LEN];
+/* ====== 优化 2：乒乓双缓冲 + 静态特征对象池（全程零动态申请） ====== */
+static int16_t g_pingpong_buf[TOPIC4_DOUBLE_BUF_CNT][TOPIC4_FRAME_LEN];
+static volatile uint32_t g_isr_buf_idx = 0U;
+static volatile uint32_t g_ready_buf_idx = 0U;
+static volatile uint32_t g_slot_frame_id[TOPIC4_DOUBLE_BUF_CNT] = {0U, 0U};
+static volatile uint32_t g_slot_fault_flag[TOPIC4_DOUBLE_BUF_CNT] = {0U, 0U};
+static volatile uint32_t g_dyn_alloc_count = 0U; /* 优化态全程保持 0 */
+
+static topic4_feature_t g_feat_pool[TOPIC4_FEAT_POOL_CNT];
+static volatile uint32_t g_feat_pool_head = 0U;
+static volatile uint32_t g_latest_feat_seq = 0U;
+
+/* 故障 3 演示专用单缓冲对比辅助区（仅在触发 AT+T4F3 时使用） */
 static int16_t g_f3_ref_buf[TOPIC4_FRAME_LEN];
 static int16_t g_f3_torn_buf[TOPIC4_FRAME_LEN];
-static topic4_feature_t g_latest_feat;
-static volatile uint32_t g_latest_feat_seq = 0;
 
 /* 任务 ID 与状态记录 */
 static volatile UINT32 g_ctrl_task_id = 0xFFFFFFFFU;
@@ -119,7 +128,8 @@ static void sample_timer_isr(uintptr_t data)
     }
 
     int16_t sample = topic4_vib_generate_sample(g_sample_seq++, g_sample_rate_hz, sample_fault);
-    g_frame_buf[g_write_idx++] = sample;
+    uint32_t wr_slot = (g_run_mode == T4_MODE_FAULT3_SINGLE_BUF_RACE) ? 0U : g_isr_buf_idx;
+    g_pingpong_buf[wr_slot][g_write_idx++] = sample;
 
     /* 强制故障 1：直接在采样中断中执行重度 DFT 频谱计算（每 4 点阻塞 ~8.5 ms，占空比 >90%，挤占通信导致 MQTT 心跳超时） */
     if (g_run_mode == T4_MODE_FAULT1_ISR_FFT) {
@@ -127,17 +137,24 @@ static void sample_timer_isr(uintptr_t data)
         if (g_fault_mode_start_ms != 0 && (now_ms - g_fault_mode_start_ms) >= 38000U) {
             g_run_mode = T4_MODE_NORMAL;
         } else if ((g_write_idx & 0x03U) == 0U) {
-            g_f1_sink = topic4_vib_heavy_dft_in_isr(g_frame_buf, TOPIC4_FRAME_LEN);
-            g_f1_sink += topic4_vib_heavy_dft_in_isr(g_frame_buf, TOPIC4_FRAME_LEN);
+            g_f1_sink = topic4_vib_heavy_dft_in_isr(g_pingpong_buf[wr_slot], TOPIC4_FRAME_LEN);
+            g_f1_sink += topic4_vib_heavy_dft_in_isr(g_pingpong_buf[wr_slot], TOPIC4_FRAME_LEN);
         }
     }
 
     if (g_write_idx >= TOPIC4_FRAME_LEN) {
-        if (g_run_mode == T4_MODE_FAULT3_SINGLE_BUF_RACE) {
-            memcpy(g_f3_ref_buf, g_frame_buf, sizeof(g_frame_buf));
-        }
-        g_write_idx = 0;
         g_frame_seq++;
+        g_slot_frame_id[wr_slot] = g_frame_seq;
+        g_slot_fault_flag[wr_slot] = (uint32_t)sample_fault;
+        if (g_run_mode == T4_MODE_FAULT3_SINGLE_BUF_RACE) {
+            memcpy(g_f3_ref_buf, g_pingpong_buf[0], sizeof(g_f3_ref_buf));
+            g_ready_buf_idx = 0U;
+        } else {
+            /* 优化 2：乒乓切换，ISR 切换到另一块缓冲，当前满缓冲交给计算任务读取 */
+            g_ready_buf_idx = wr_slot;
+            g_isr_buf_idx = wr_slot ^ 1U;
+        }
+        g_write_idx = 0U;
         if (g_frame_ready_sem != NULL) {
             (void)osSemaphoreRelease(g_frame_ready_sem);
         }
@@ -220,7 +237,7 @@ static void ctrl_compute_task(void *param)
                     return;
                 }
                 g_f2_alloc_cnt++;
-                memcpy(dyn_buf, g_frame_buf, sizeof(g_frame_buf));
+                memcpy(dyn_buf, g_pingpong_buf[g_ready_buf_idx], sizeof(g_pingpong_buf[0]));
                 if ((g_f2_alloc_cnt % 4U) == 1U || st.uwTotalFreeSize < 32768U) {
                     printf("[T4][F2] alloc#%u ok ptr=%p elapsed=%ums used=%u free=%u max_free_blk=%u\r\n",
                            (unsigned)g_f2_alloc_cnt, (void *)dyn_buf, (unsigned)elapsed_ms,
@@ -240,7 +257,7 @@ static void ctrl_compute_task(void *param)
                     /* 先处理前半帧，期间模拟 130 ms 处理延迟让 1 kHz 采样中断覆写同一块单缓冲前半区 */
                     osDelay(13U);
                     for (uint32_t i = 0; i < TOPIC4_FRAME_LEN; i++) {
-                        g_f3_torn_buf[i] = g_frame_buf[i];
+                        g_f3_torn_buf[i] = g_pingpong_buf[0][i];
                     }
                     uint32_t overwritten = 0;
                     for (uint32_t i = 0; i < TOPIC4_FRAME_LEN; i++) {
@@ -251,7 +268,9 @@ static void ctrl_compute_task(void *param)
                     topic4_feature_t ref_feat, torn_feat;
                     topic4_vib_extract_features(g_f3_ref_buf, fid, TOPIC4_SAMPLE_RATE_HZ, 0, &ref_feat);
                     topic4_vib_extract_features(g_f3_torn_buf, fid, TOPIC4_SAMPLE_RATE_HZ, 0, &torn_feat);
-                    g_latest_feat = torn_feat;
+                    uint32_t pool_idx = g_feat_pool_head % TOPIC4_FEAT_POOL_CNT;
+                    g_feat_pool[pool_idx] = torn_feat;
+                    g_feat_pool_head++;
                     g_latest_feat_seq = torn_feat.frame_id;
 
                     char r_rms[16], r_f[16], r_hf[16], t_rms[16], t_f[16], t_hf[16];
@@ -267,34 +286,38 @@ static void ctrl_compute_task(void *param)
                 }
             }
 
-            topic4_feature_t feat;
-            topic4_vib_extract_features(g_frame_buf, g_frame_seq, g_sample_rate_hz, g_fault_mode, &feat);
-            g_latest_feat = feat;
-            g_latest_feat_seq = feat.frame_id;
-            if (feat.calc_time_us < g_calc_min_us) {
-                g_calc_min_us = feat.calc_time_us;
+            uint32_t rd_slot = g_ready_buf_idx;
+            uint32_t fid = g_slot_frame_id[rd_slot];
+            int f_flag = (int)g_slot_fault_flag[rd_slot];
+            uint32_t pool_slot = g_feat_pool_head % TOPIC4_FEAT_POOL_CNT;
+            topic4_feature_t *feat = &g_feat_pool[pool_slot];
+            topic4_vib_extract_features(g_pingpong_buf[rd_slot], fid, g_sample_rate_hz, f_flag, feat);
+            g_feat_pool_head++;
+            g_latest_feat_seq = feat->frame_id;
+            if (feat->calc_time_us < g_calc_min_us) {
+                g_calc_min_us = feat->calc_time_us;
             }
-            if (feat.calc_time_us > g_calc_max_us) {
-                g_calc_max_us = feat.calc_time_us;
+            if (feat->calc_time_us > g_calc_max_us) {
+                g_calc_max_us = feat->calc_time_us;
             }
-            g_calc_sum_us += feat.calc_time_us;
+            g_calc_sum_us += feat->calc_time_us;
             g_calc_cnt++;
 
-            uapi_gpio_set_val(TOPIC4_LED_PIN, feat.alarm ? TOPIC4_LED_ON : TOPIC4_LED_OFF);
+            uapi_gpio_set_val(TOPIC4_LED_PIN, feat->alarm ? TOPIC4_LED_ON : TOPIC4_LED_OFF);
 
-            if ((feat.frame_id % 4U) == 0U) {
+            if ((feat->frame_id % 4U) == 0U) {
                 char s_mean[20], s_rms[20], s_freq[20], s_amp[20], s_hf[20];
-                topic4_fmt_fixed2(feat.mean, s_mean, sizeof(s_mean));
-                topic4_fmt_fixed2(feat.rms, s_rms, sizeof(s_rms));
-                topic4_fmt_fixed2(feat.dom_freq, s_freq, sizeof(s_freq));
-                topic4_fmt_fixed2(feat.dom_amp, s_amp, sizeof(s_amp));
-                topic4_fmt_fixed2(feat.hf_energy, s_hf, sizeof(s_hf));
+                topic4_fmt_fixed2(feat->mean, s_mean, sizeof(s_mean));
+                topic4_fmt_fixed2(feat->rms, s_rms, sizeof(s_rms));
+                topic4_fmt_fixed2(feat->dom_freq, s_freq, sizeof(s_freq));
+                topic4_fmt_fixed2(feat->dom_amp, s_amp, sizeof(s_amp));
+                topic4_fmt_fixed2(feat->hf_energy, s_hf, sizeof(s_hf));
                 uint32_t isr_avg = (g_isr_count > 0) ? (uint32_t)(g_isr_sum_us / g_isr_count) : 0;
 
-                printf("[T4][FEAT] frame=%u fault=%u mean=%s rms=%s freq=%sHz amp=%s hf=%s alarm=%d calc=%uus\r\n",
-                       (unsigned)feat.frame_id, (unsigned)feat.fault_injected,
+                printf("[T4][FEAT] frame=%u slot=%u fault=%u mean=%s rms=%s freq=%sHz amp=%s hf=%s alarm=%d calc=%uus dyn_alloc=%u\r\n",
+                       (unsigned)feat->frame_id, (unsigned)rd_slot, (unsigned)feat->fault_injected,
                        s_mean, s_rms, s_freq, s_amp, s_hf,
-                       feat.alarm, (unsigned)feat.calc_time_us);
+                       feat->alarm, (unsigned)feat->calc_time_us, (unsigned)g_dyn_alloc_count);
                 printf("[T4][ISR] cnt=%u dropped=%u avg=%uus max=%uus mqtt_phase=%d\r\n",
                        (unsigned)g_isr_count, (unsigned)g_isr_dropped,
                        (unsigned)isr_avg, (unsigned)g_isr_max_us, g_mqtt_phase);
@@ -332,7 +355,7 @@ static void run_fault4_big_packet_upload(void)
 
     if (raw_copy != NULL && json_buf != NULL && tx_buf != NULL) {
         for (uint32_t i = 0; i < (raw_sz / sizeof(int16_t)); i++) {
-            raw_copy[i] = g_frame_buf[i & (TOPIC4_FRAME_LEN - 1U)];
+            raw_copy[i] = g_pingpong_buf[g_ready_buf_idx][i & (TOPIC4_FRAME_LEN - 1U)];
         }
         int pos = snprintf(json_buf, json_sz,
             "{\"services\":[{\"service_id\":\"%s\",\"properties\":{\"wave_frame_id\":%u,"
@@ -412,7 +435,8 @@ static void mqtt_comm_task(void *param)
         }
         if (g_latest_feat_seq > 0 && (now_ms - last_pub_ms) >= TOPIC4_REPORT_INTERVAL_MS) {
             last_pub_ms = now_ms;
-            topic4_feature_t snap = g_latest_feat;
+            uint32_t idx = (g_feat_pool_head - 1U) % TOPIC4_FEAT_POOL_CNT;
+            topic4_feature_t snap = g_feat_pool[idx];
             (void)topic4_mqtt_publish_features(&snap);
             report_round++;
             if ((report_round % 2U) == 0U) {

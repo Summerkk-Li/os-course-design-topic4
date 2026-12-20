@@ -2,7 +2,11 @@
 #define TOPIC4_CONFIG_H
 
 /* ====== 实验阶段标识（随每次 Git 提交演进） ====== */
-#define TOPIC4_STAGE_NAME           "OPT_1_ISR_OFFLOAD"
+#define TOPIC4_STAGE_NAME           "OPT_2_DOUBLE_BUF_STATIC_POOL"
+
+/* 静态内存池配置（全程零动态内存申请） */
+#define TOPIC4_DOUBLE_BUF_CNT       2U
+#define TOPIC4_FEAT_POOL_CNT        4U
 
 /* 运行模式定义（支持 AT 命令现场触发任意故障场景，用于复现与答辩演示） */
 typedef enum {

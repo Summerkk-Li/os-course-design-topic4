@@ -30,6 +30,7 @@ static volatile topic4_mode_t g_run_mode = T4_MODE_NORMAL;
 static volatile uint64_t g_fault_mode_start_ms = 0;
 static volatile float g_f1_sink = 0.0f;
 static volatile uint32_t g_f2_alloc_cnt = 0;
+static volatile uint32_t g_f4_trigger_cnt = 0;
 static volatile int g_fault_mode = 0;           /* 0: 正常波形; 1: 轴承故障波形 */
 static volatile uint64_t g_last_btn_ms = 0;
 static volatile uint32_t g_sample_seq = 0;
@@ -290,6 +291,71 @@ static void ctrl_compute_task(void *param)
     }
 }
 
+/* 强制故障 4：原始波形整包一次性动态编码与上报，不分片、不复用发送缓冲 */
+static void run_fault4_big_packet_upload(void)
+{
+    LOS_MEM_POOL_STATUS st_before, st_peak, st_after;
+    (void)LOS_MemInfoGet(m_aucSysMem0, &st_before);
+
+    /* 模拟整包上传：动态申请多帧原始波形缓存(16KB) + 整包JSON缓冲(32KB) + 独立发送拷贝(32KB) */
+    const uint32_t raw_sz = 16384U;
+    const uint32_t json_sz = 32768U;
+    const uint32_t tx_sz = 32768U;
+
+    int16_t *raw_copy = (int16_t *)LOS_MemAlloc(m_aucSysMem0, raw_sz);
+    char *json_buf = (char *)LOS_MemAlloc(m_aucSysMem0, json_sz);
+    char *tx_buf = (char *)LOS_MemAlloc(m_aucSysMem0, tx_sz);
+
+    (void)LOS_MemInfoGet(m_aucSysMem0, &st_peak);
+    uint32_t delta = (st_peak.uwTotalUsedSize > st_before.uwTotalUsedSize)
+                     ? (st_peak.uwTotalUsedSize - st_before.uwTotalUsedSize) : 0U;
+    uint32_t spike_pct = (st_before.uwTotalUsedSize > 0U)
+                         ? (uint32_t)(((uint64_t)delta * 10000ULL) / st_before.uwTotalUsedSize) : 0U;
+
+    printf("[T4][F4] BIG_PKT round=%u before_used=%u peak_used=%u (+%u B, +%u.%02u%%) peak_free=%u max_free_blk=%u\r\n",
+           (unsigned)g_f4_trigger_cnt, (unsigned)st_before.uwTotalUsedSize,
+           (unsigned)st_peak.uwTotalUsedSize, (unsigned)delta,
+           (unsigned)(spike_pct / 100U), (unsigned)(spike_pct % 100U),
+           (unsigned)st_peak.uwTotalFreeSize, (unsigned)st_peak.uwMaxFreeNodeSize);
+
+    if (raw_copy != NULL && json_buf != NULL && tx_buf != NULL) {
+        for (uint32_t i = 0; i < (raw_sz / sizeof(int16_t)); i++) {
+            raw_copy[i] = g_frame_buf[i & (TOPIC4_FRAME_LEN - 1U)];
+        }
+        int pos = snprintf(json_buf, json_sz,
+            "{\"services\":[{\"service_id\":\"%s\",\"properties\":{\"wave_frame_id\":%u,"
+            "\"wave_chunk_idx\":0,\"wave_chunk_total\":1,\"wave_chunk_data\":\"",
+            TOPIC4_SERVICE_ID, (unsigned)g_frame_seq);
+        /* 拼接超过 16KB 的超大单包原始波形 JSON */
+        for (uint32_t i = 0; i < 3072U && pos > 0 && (uint32_t)pos < (json_sz - 32U); i++) {
+            pos += snprintf(json_buf + pos, json_sz - (uint32_t)pos, "%04X", (uint16_t)raw_copy[i]);
+        }
+        pos += snprintf(json_buf + pos, json_sz - (uint32_t)pos, "\"}}]}");
+        memcpy(tx_buf, json_buf, (uint32_t)pos + 1U);
+
+        int rc = topic4_mqtt_publish_raw_payload(tx_buf, pos);
+        printf("[T4][F4] whole-frame publish len=%d rc=%d (oversized single packet)\r\n", pos, rc);
+    } else {
+        printf("[T4][F4] OOM during whole-frame alloc! raw=%p json=%p tx=%p\r\n",
+               (void *)raw_copy, (void *)json_buf, (void *)tx_buf);
+    }
+
+    if (tx_buf != NULL) {
+        (void)LOS_MemFree(m_aucSysMem0, tx_buf);
+    }
+    if (json_buf != NULL) {
+        (void)LOS_MemFree(m_aucSysMem0, json_buf);
+    }
+    if (raw_copy != NULL) {
+        (void)LOS_MemFree(m_aucSysMem0, raw_copy);
+    }
+
+    (void)LOS_MemInfoGet(m_aucSysMem0, &st_after);
+    printf("[T4][F4] after_free used=%u free=%u free_blks=%u\r\n",
+           (unsigned)st_after.uwTotalUsedSize, (unsigned)st_after.uwTotalFreeSize,
+           (unsigned)st_after.uwFreeNodeNum);
+}
+
 /* ====== Wi-Fi & MQTT 上报任务 ====== */
 static void mqtt_comm_task(void *param)
 {
@@ -322,6 +388,16 @@ static void mqtt_comm_task(void *param)
         }
 
         uint64_t now_ms = uapi_tcxo_get_ms();
+        if (g_run_mode == T4_MODE_FAULT4_BIG_PACKET) {
+            g_f4_trigger_cnt++;
+            run_fault4_big_packet_upload();
+            if (g_f4_trigger_cnt >= 3U) {
+                g_run_mode = T4_MODE_NORMAL;
+                printf("[T4][F4] DONE: 3 whole-frame spikes captured, back to NORMAL\r\n");
+            }
+            osDelay(150U);
+            continue;
+        }
         if (g_latest_feat_seq > 0 && (now_ms - last_pub_ms) >= TOPIC4_REPORT_INTERVAL_MS) {
             last_pub_ms = now_ms;
             topic4_feature_t snap = g_latest_feat;
@@ -393,6 +469,14 @@ static at_ret_t at_t4_f3(void)
     return AT_RET_OK;
 }
 
+static at_ret_t at_t4_f4(void)
+{
+    g_f4_trigger_cnt = 0;
+    g_run_mode = T4_MODE_FAULT4_BIG_PACKET;
+    printf("[T4][F4] START: whole-frame dynamic alloc & single-packet upload (3 rounds)\r\n");
+    return AT_RET_OK;
+}
+
 static const at_cmd_entry_t g_t4_at_table[] = {
     {.name = "T4STAT",  .cmd_id = 0xE100, .attribute = 0, .syntax = NULL, .cmd = at_t4_stat},
     {.name = "T4FAULT", .cmd_id = 0xE101, .attribute = 0, .syntax = NULL, .cmd = at_t4_fault_toggle},
@@ -400,6 +484,7 @@ static const at_cmd_entry_t g_t4_at_table[] = {
     {.name = "T4F1",    .cmd_id = 0xE103, .attribute = 0, .syntax = NULL, .cmd = at_t4_f1},
     {.name = "T4F2",    .cmd_id = 0xE104, .attribute = 0, .syntax = NULL, .cmd = at_t4_f2},
     {.name = "T4F3",    .cmd_id = 0xE105, .attribute = 0, .syntax = NULL, .cmd = at_t4_f3},
+    {.name = "T4F4",    .cmd_id = 0xE106, .attribute = 0, .syntax = NULL, .cmd = at_t4_f4},
 };
 
 static void topic4_entry(void)

@@ -200,10 +200,12 @@ static void print_mem_and_stack_stats(void)
         if (LOS_TaskInfoGet(ids[i], &info) == LOS_OK) {
             uint32_t pct_x10 = (info.uwStackSize > 0)
                 ? (uint32_t)(((uint64_t)info.uwPeakUsed * 1000ULL) / info.uwStackSize) : 0;
-            printf("[T4][STACK] task=%s size=%u curr=%u peak=%u ratio=%u.%u%% ovf=%u\r\n",
+            uint32_t margin = (info.uwStackSize >= info.uwPeakUsed) ? (info.uwStackSize - info.uwPeakUsed) : 0U;
+            printf("[T4][STACK] task=%s size=%u curr=%u peak=%u margin=%u ratio=%u.%u%% ovf=%u pass70=%s\r\n",
                    info.acName, (unsigned)info.uwStackSize, (unsigned)info.uwCurrUsed,
-                   (unsigned)info.uwPeakUsed, (unsigned)(pct_x10 / 10U), (unsigned)(pct_x10 % 10U),
-                   (unsigned)info.bOvf);
+                   (unsigned)info.uwPeakUsed, (unsigned)margin,
+                   (unsigned)(pct_x10 / 10U), (unsigned)(pct_x10 % 10U),
+                   (unsigned)info.bOvf, (pct_x10 <= 700U && !info.bOvf) ? "YES" : "NO");
         }
     }
 }

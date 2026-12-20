@@ -2,7 +2,7 @@
 #define TOPIC4_CONFIG_H
 
 /* ====== 实验阶段标识（随每次 Git 提交演进） ====== */
-#define TOPIC4_STAGE_NAME           "OPT_2_DOUBLE_BUF_STATIC_POOL"
+#define TOPIC4_STAGE_NAME           "OPT_3_STACK_WATERMARK_SIZING"
 
 /* 静态内存池配置（全程零动态内存申请） */
 #define TOPIC4_DOUBLE_BUF_CNT       2U
@@ -44,10 +44,15 @@ typedef enum {
 #define TOPIC4_MQTT_KEEPALIVE_S     30
 #define TOPIC4_REPORT_INTERVAL_MS   2000U   /* 特征值上报周期 2 s */
 
-/* ====== 5. 任务优先级与栈大小（优化 1：计算与通信任务优先级解耦） ====== */
+/* ====== 5. 任务优先级与栈大小（优化 3：按实测栈高水位核算，确保峰值 <= 70%） ======
+ * 实测依据 (LOS_TaskInfoGet):
+ *   - t4_ctrl : 实测峰值 2228 B -> 分配 0x1000 (4096 B)，占比 ~54.4% <= 70%，余量 1868 B
+ *   - t4_mqtt : 实测峰值 3588 B -> 分配 0x1A00 (6656 B)，占比 ~53.9% <= 70%，余量 3068 B
+ * 相比基线 (8192 + 12288 = 20480 B) 节省 9728 B (47.5%) RAM。
+ */
 #define TOPIC4_CTRL_TASK_PRIO       (osPriority_t)(15)  /* 高实时性短突发计算任务(<0.5ms/帧) */
-#define TOPIC4_CTRL_TASK_STACK      0x2000U
+#define TOPIC4_CTRL_TASK_STACK      0x1000U
 #define TOPIC4_MQTT_TASK_PRIO       (osPriority_t)(14)  /* I/O 密集型通信任务，避免被长计算饥饿 */
-#define TOPIC4_MQTT_TASK_STACK      0x3000U
+#define TOPIC4_MQTT_TASK_STACK      0x1A00U
 
 #endif /* TOPIC4_CONFIG_H */

@@ -73,8 +73,11 @@ def get_iam_token() -> tuple[str | None, str]:
     if STATE["token"] and time.time() < STATE["token_expire_ts"]:
         return STATE["token"], "cached IAM token"
 
-    if not (cfg.get("iam_domain") and cfg.get("iam_user") and cfg.get("iam_password")):
-        return None, "missing Huawei Cloud IAM credentials or X-Auth-Token"
+    if not (cfg.get("iam_domain") and cfg.get("iam_password")):
+        return None, "missing Huawei Cloud account/password or X-Auth-Token"
+
+    # 主账号登录时 IAM 用户名与账号名相同，留空自动复用 iam_domain
+    iam_user = cfg.get("iam_user") or cfg["iam_domain"]
 
     iam_url = f"https://iam.{cfg['region']}.myhuaweicloud.com/v3/auth/tokens"
     payload = {
@@ -83,7 +86,7 @@ def get_iam_token() -> tuple[str | None, str]:
                 "methods": ["password"],
                 "password": {
                     "user": {
-                        "name": cfg["iam_user"],
+                        "name": iam_user,
                         "password": cfg["iam_password"],
                         "domain": {"name": cfg["iam_domain"]},
                     }
@@ -234,7 +237,7 @@ def public_config() -> dict[str, Any]:
         "project_id": cfg["project_id"],
         "instance_id": cfg["instance_id"],
         "device_id": cfg["device_id"],
-        "has_auth": bool(cfg.get("x_auth_token") or (cfg.get("iam_domain") and cfg.get("iam_user") and cfg.get("iam_password"))),
+        "has_auth": bool(cfg.get("x_auth_token") or (cfg.get("iam_domain") and cfg.get("iam_password"))),
     }
 
 

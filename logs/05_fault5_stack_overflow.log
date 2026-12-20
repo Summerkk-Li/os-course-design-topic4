@@ -1,0 +1,190 @@
+# Capture started: 2026-12-20T20:01:52.612713 port=/dev/ttyUSB0 baud=115200 duration=18.0s
+[0001] [20:01:53.083] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0002] [20:01:53.091] [T4][MQTT] pub_feat ok frame=683 mean=499.88 rms=33.68 dom_freq=50.78 hf=0.57 alarm=0 ok_cnt=208
+[0003] [20:01:53.239] [T4][FEAT] frame=684 slot=0 fault=0 mean=499.34 rms=32.68 freq=50.78Hz amp=113.32 hf=0.68 alarm=0 calc=386us dyn_alloc=0
+[0004] [20:01:53.244] [T4][ISR] cnt=21339 dropped=20574 avg=1298us max=8080us mqtt_phase=3
+[SEND] [20:01:53.646] >>> AT+T4F5
+[0005] [20:01:53.650] AT+T4F5
+[0006] [20:01:53.656] [T4][F5] START: creating compute task with undersized stack=0x600 (1536B)
+[0007] [20:01:53.656] OK
+[0008] [20:01:53.662] [T4][F5] small-stack task started tid=0 allocated_stack=1536B
+[0009] [20:01:53.860] [T4][F5] depth=1 task=t4_f5_small size=1536 curr=672 peak=1080 ratio=70.3% ovf=0 pad0=1
+[0010] [20:01:54.159] [T4][F5] depth=2 task=t4_f5_small size=1536 curr=1264 peak=1344 ratio=87.5% ovf=0 pad0=2
+[0011] [20:01:54.164] CURRENT task ID: t4_f5_small:0 stack overflow!
+[0012] [20:01:54.167] Environment call from M-mode
+[0013] [20:01:54.167] Not available
+[0014] [20:01:54.186] Name                   TaskEntryAddr       TID    Priority   Status       StackSize    WaterLine      StackPoint             TopOfStack             SemID        EventMask  CPUP  CPUP 10.0s  CPUP  1.0s  
+[0015] [20:01:54.203] ----                   -------------       ---    --------   --------     ---------    ----------     ----------             ----------             ----------   ---------  ----  ----------  ----------  
+[0016] [20:01:54.220] t4_f5_small            0x00362748          0x0    26         Delay        0x600        0xffffffff     0x00a3a3a0             0x00a3a150             0xffffffff   0x0         0.0      0.1        1.0   
+[0017] [20:01:54.237] Swt_Task               0x00a0cb00          0x1    0          Suspend      0x800        0x478          0x00a30440             0x00a2fdb0             0xffffffff   0x0         0.0      0.0        0.0   
+[0018] [20:01:54.256] IdleCore000            0x00a0c212          0x2    31         Running      0x400        0x284          0x00a30770             0x00a305d0             0xffffffff   0x0        95.4     94.9       96.0   
+[0019] [20:01:54.273] dfx_msg                0x0026677a          0x3    5          Pend         0x800        0x1b4          0x00a33340             0x00a32cf0             0xffffffff   0x0         0.0      0.0        0.0   
+[0020] [20:01:54.289] app                    0x00269ef4          0x4    27         Delay        0x800        0x348          0x00a33d80             0x00a33710             0xffffffff   0x0         0.0      0.0        0.0   
+[0021] [20:01:54.306] log                    0x00379496          0x5    25         Pend         0x800        0x194          0x00a345a0             0x00a33f30             0x1          0x0         0.0      0.0        0.0   
+[0022] [20:01:54.325] bt                     0x0014d368          0x6    1          Pend         0xe00        0x3d0          0x00a353a0             0x00a34750             0xffffffff   0x0         0.0      0.0        0.0   
+[0023] [20:01:54.342] bt_sdk                 0x0032c2ea          0x7    12         Pend         0x800        0x1b4          0x00a35bc0             0x00a35570             0xffffffff   0x0         0.0      0.0        0.0   
+[0024] [20:01:54.359] bth_sdk                0x0034098e          0x8    13         Pend         0x800        0x164          0x00a36420             0x00a35d80             0x5          0x0         0.0      0.0        0.0   
+[0025] [20:01:54.375] recvBthDataTask        0x00344530          0x9    10         Pend         0x800        0x194          0x00a36c10             0x00a365a0             0xffffffff   0x0         0.0      0.0        0.0   
+[0026] [20:01:54.395] bt_service             0x0032aed4          0xa    12         Pend         0x1000       0x1c4          0x00a37c00             0x00a36dc0             0xffffffff   0x0         0.0      0.0        0.0   
+[0027] [20:01:54.412] at                     0x0025d844          0xb    1          Pend         0x2000       0x680          0x00a39c50             0x00a37de0             0xffffffff   0x0         0.1      0.3        0.0   
+[0028] [20:01:54.428] mqtt                   0x0037b3a6          0xc    10         PendTime     0x1000       0x7b4          0x00a50d50             0x00a50240             0x5f001f     0x0         0.0      0.0        0.0   
+[0029] [20:01:54.445] radar_driver           0x00367fe4          0xd    23         Pend         0x800        0x194          0x00a3c480             0x00a3be10             0xffffffff   0x3         0.0      0.0        0.0   
+[0030] [20:01:54.464] radar_feature          0x00368a08          0xe    24         Pend         0x2600       0x478          0x00a3eaa0             0x00a3c630             0xffffffff   0xf         0.0      0.0        0.0   
+[0031] [20:01:54.481] t4_ctrl                0x00362778          0xf    26         PendTime     0x1000       0x8a4          0x00a3f9e0             0x00a3ec50             0x3          0x0         1.2      1.6        1.0   
+[0032] [20:01:54.498] t4_mqtt                0x00362366          0x10   27         Delay        0x1a00       0xd00          0x00a41450             0x00a3fc60             0xffffffff   0x1         2.0      2.1        1.0   
+[0033] [20:01:54.514] schedule_loop          0x0032b50c          0x11   11         Pend         0xa00        0x164          0x00a42c90             0x00a423f0             0x4          0x0         0.0      0.0        0.0   
+[0034] [20:01:54.534] wifi_frw_msg           0x0027debe          0x12   4          Pend         0x1400       0x89c          0x00a445a0             0x00a43310             0xffffffff   0x1         0.4      0.5        0.0   
+[0035] [20:01:54.550] wifi_frw_txdata        0x0027debe          0x13   4          Pend         0x1000       0x280          0x00a45630             0x00a447a0             0xffffffff   0x1         0.0      0.0        0.0   
+[0036] [20:01:54.567] wifi_frw               0x00128d80          0x14   5          Pend         0x1000       0xa20          0x00a47c50             0x00a46dc0             0xffffffff   0x1         0.5      0.5        1.0   
+[0037] [20:01:54.584] tcpip_thread           0x00283050          0x15   5          PendTime     0x1000       0x490          0x00a48e30             0x00a47ff0             0xffffffff   0x1         0.0      0.0        0.0   
+[0038] [20:01:54.603] wpa_supplicant         0x002cb6b0          0x16   4          Pend         0x1800       0xaa4          0x00a4bd80             0x00a4a780             0xffffffff   0x7         0.0      0.0        0.0   
+[0039] [20:01:54.603] APP|exception:b
+[0040] [20:01:54.606] task:t4_f5_small
+[0041] [20:01:54.606] thrdPid:0x0
+[0042] [20:01:54.606] type:0xb
+[0043] [20:01:54.609] nestCnt:1
+[0044] [20:01:54.609] phase:Task
+[0045] [20:01:54.609] ccause:0x0
+[0046] [20:01:54.611] mcause:0xb
+[0047] [20:01:54.611] mtval:0x0
+[0048] [20:01:54.612] gp:0xa11c3c
+[0049] [20:01:54.614] mstatus:0x80007800
+[0050] [20:01:54.614] mepc:0xa0d69c
+[0051] [20:01:54.617] ra:0xa0d69c
+[0052] [20:01:54.617] sp:0xa3a0e0
+[0053] [20:01:54.617] tp:0x0
+[0054] [20:01:54.620] t0:0xa3a1c8
+[0055] [20:01:54.620] t1:0x0
+[0056] [20:01:54.620] t2:0xa13eec
+[0057] [20:01:54.623] s0:0xa3a210
+[0058] [20:01:54.623] s1:0xa13fac
+[0059] [20:01:54.623] a0:0x2f
+[0060] [20:01:54.625] a1:0xa13284
+[0061] [20:01:54.625] a2:0x0
+[0062] [20:01:54.625] a3:0x0
+[0063] [20:01:54.628] a4:0xa13eec
+[0064] [20:01:54.628] a5:0x100
+[0065] [20:01:54.628] a6:0xff
+[0066] [20:01:54.628] a7:0xa3a1c0
+[0067] [20:01:54.631] s2:0xa13eec
+[0068] [20:01:54.631] s3:0xa12000
+[0069] [20:01:54.634] s4:0xb0b0b0b
+[0070] [20:01:54.634] s5:0xa0a0a0a
+[0071] [20:01:54.634] s6:0x9090909
+[0072] [20:01:54.636] s7:0x8080808
+[0073] [20:01:54.637] s8:0x7070707
+[0074] [20:01:54.639] s9:0x6060606
+[0075] [20:01:54.639] s10:0x5050505
+[0076] [20:01:54.639] s11:0x4040404
+[0077] [20:01:54.642] t3:0x0
+[0078] [20:01:54.642] t4:0x0
+[0079] [20:01:54.642] t5:0x0
+[0080] [20:01:54.642] t6:0x0
+[0081] [20:01:54.645] APP|cxcptsc = 0x0
+[0082] [20:01:54.648] APP|*******backtrace begin*******
+[0083] [20:01:54.650] traceback 0 -- ra = 0xa0c190    fp = 0xa3a240
+[0084] [20:01:54.656] traceback 1 -- ra = 0xa0d39c    fp = 0xa3a260
+[0085] [20:01:54.659] traceback 2 -- ra = 0xa0c416    fp = 0xa3a280
+[0086] [20:01:54.664] traceback 3 -- ra = 0x26a726    fp = 0xa3a290
+[0087] [20:01:54.667] traceback 4 -- ra = 0x362736    fp = 0x600
+[0088] [20:01:54.670] APP|*******backtrace end*******
+[0089] [20:01:54.673] APP|*******stack txt info begin*******
+[0090] [20:01:54.678] APP|traceback 1 -- sp addr= 0xa3a0e4    sp content= 0xa0d69c
+[0091] [20:01:54.684] APP|traceback 31 -- sp addr= 0xa3a15c    sp content= 0xa0d69c
+[0092] [20:01:54.689] APP|traceback 55 -- sp addr= 0xa3a1bc    sp content= 0xa0c1ba
+[0093] [20:01:54.695] APP|traceback 59 -- sp addr= 0xa3a1cc    sp content= 0xa0d39c
+[0094] [20:01:54.700] APP|traceback 67 -- sp addr= 0xa3a1ec    sp content= 0xa0d69c
+[0095] [20:01:54.706] APP|traceback 75 -- sp addr= 0xa3a20c    sp content= 0xa0c190
+[0096] [20:01:54.712] APP|traceback 77 -- sp addr= 0xa3a214    sp content= 0x362e7a
+[0097] [20:01:54.717] APP|traceback 87 -- sp addr= 0xa3a23c    sp content= 0xa0d39c
+[0098] [20:01:54.723] APP|traceback 95 -- sp addr= 0xa3a25c    sp content= 0xa0c416
+[0099] [20:01:54.728] APP|traceback 103 -- sp addr= 0xa3a27c    sp content= 0x26a726
+[0100] [20:01:54.734] APP|traceback 107 -- sp addr= 0xa3a28c    sp content= 0x362736
+[0101] [20:01:54.738] APP|*******stack txt info end*******
+[0102] [20:01:54.783] APP|Reboot core:2 cause 0x2004boot.
+[0103] [20:01:54.829] Flash Init Fail! ret = 0x80001341
+[0104] [20:01:54.832] verify_public_rootkey secure verify disable!
+[0105] [20:01:54.835] verify_params_key_area secure verify disable!
+[0106] [20:01:54.841] verify_params_area_info secure verify disable!
+[0107] [20:01:54.844] verify_image_key_area secure verify disable!
+[0108] [20:01:54.850] verify_image_code_info secure verify disable!
+[0109] [20:01:54.911] SSB Uart Init Succ!
+[0110] [20:01:54.913] SSB Flash Init Succ!
+[0111] [20:01:54.916] verify_image_key_area secure verify disable!
+[0112] [20:01:54.922] verify_image_code_info secure verify disable!
+[0113] [20:01:54.940] Flashboot Uart Init Succ!
+[0114] [20:01:54.943] Flashboot Malloc Init Succ!
+[0115] [20:01:54.946] Flash Init Succ!
+[0116] [20:01:54.946] No need to fix SR!
+[0117] [20:01:54.951] io level work in hw mode, level[chip]:0x33
+[0118] [20:01:54.954] flashboot version : 1.10.102
+[0119] [20:01:54.954] [UPG] upgrade init OK!
+[0120] [20:01:54.957] No need to upgrade...
+[0121] [20:01:54.960] flash_encrypt disable.
+[0122] [20:01:54.962] verify_image_key_area secure verify disable!
+[0123] [20:01:54.968] verify_image_code_info secure verify disable!
+[0124] [20:01:55.415] APP|dbg uart init ok.
+[0125] [20:01:55.418] [UPG] upgrade init OK!
+[0126] [20:01:55.424] APP|init_sle_mac, mac_addr:0x50,0x69,0x1c,0x57,0x**,0x**,
+[0127] [20:01:55.429] APP|init_dev_addr, mac_addr:0x50,0x69,0x1c,0x f,0x**,0x**,
+[0128] [20:01:55.430] xo_trim_temp_comp val:0 0
+[0129] [20:01:55.432] los_at_plt_cmd_register EXCUTE
+[0130] [20:01:55.435] APP|thread[11] func null
+[0131] [20:01:55.438] cpu 0 entering scheduler
+[0132] [20:01:55.503] APP|btc open
+[0133] [20:01:55.509] [RADAR_LOG] alg ctrl read from nv [1][2][0][0][1][1][20]
+[0134] [20:01:55.509] device_main_init: 0!
+[0135] [20:01:55.512] ===hal_initialize_phy===226===
+[0136] [20:01:55.515] device_module_init:: succ!
+[0137] [20:01:55.521] cali_set_cali_mask:old[0x0] -> new[0x1fa2]
+[0138] [20:01:55.521] fe_rf_initialize
+[0139] [20:01:55.525] cali_offline_cali_entry enter
+[0140] [20:01:55.544] cali_set_cali_done_flag:old[0x0] -> new[0x1]
+[0141] [20:01:55.546] rf cali OK. time cost:23, ret:0
+[0142] [20:01:55.552] [T4][BOOT] stage=OPT_4_FINAL_ALL_OPTIMIZED fs=1000Hz frame=256 ctrl_tid=15
+[0143] [20:01:55.557] [T4][MQTT] connecting Wi-Fi ssid=Magic6_Pro ...
+[0144] [20:01:55.563] APP|[WIFI_STA_SAMPLE]::wifi_event_cb register succ.
+[0145] [20:01:55.566] APP|[WIFI_STA_SAMPLE]::wifi init succ.
+[0146] [20:01:55.568] drv_soc_ioctl ioctl_cmd->cmd=7.
+[0147] [20:01:55.571] drv_soc_ioctl ioctl_cmd->cmd=9.
+[0148] [20:01:55.574] drv_soc_ioctl ioctl_cmd->cmd=17.
+[0149] [20:01:55.577] drv_soc_ioctl ioctl_cmd->cmd=13.
+[0150] [20:01:55.580] drv_soc_ioctl ioctl_cmd->cmd=35.
+[0151] [20:01:55.582] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0152] [20:01:55.585] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0153] [20:01:55.588] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0154] [20:01:55.591] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0155] [20:01:55.593] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0156] [20:01:55.596] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0157] [20:01:55.599] drv_soc_ioctl ioctl_cmd->cmd=41.
+[0158] [20:01:55.605] APP|[WIFI_STA_SAMPLE]::STA enable succ.
+[0159] [20:01:55.607] APP|[WIFI_STA_SAMPLE]::Scan start!
+[0160] [20:01:55.610] drv_soc_ioctl ioctl_cmd->cmd=14.
+[0161] [20:01:56.390] hmac_single_hal_device_scan_complete:vap[1] time[762] chan_cnt[13] chan_0[1] back[0] event[6] mode[0]
+[0162] [20:01:56.396] Scan::vap[1] find bss_num[8] in regdomain, other bss_num[0]
+[0163] [20:01:56.396] Srv:548:receive event = 1
+[0164] [20:01:56.402] APP|[WIFI_STA_SAMPLE]::Scan done!.
+[0165] [20:01:56.404] Srv:1724:sta_scan_results cnt 8
+[0166] [20:01:56.407] APP|[WIFI_STA_SAMPLE]::Connect start.
+[0167] [20:01:56.413] Srv:find ssid[Magic6_Pro] auth type[2] pairwise[1] ft_flag[0]
+[0168] [20:01:56.510] drv_soc_ioctl ioctl_cmd->cmd=47.
+[0169] [20:01:56.513] drv_soc_ioctl ioctl_cmd->cmd=47.
+[0170] [20:01:56.516] drv_soc_ioctl ioctl_cmd->cmd=47.
+[0171] [20:01:56.518] drv_soc_ioctl ioctl_cmd->cmd=16.
+[0172] [20:01:56.530] [T4][FEAT] frame=4 slot=1 fault=0 mean=499.53 rms=31.99 freq=50.78Hz amp=108.46 hf=0.68 alarm=0 calc=432us dyn_alloc=0
+[0173] [20:01:56.536] [T4][ISR] cnt=1085 dropped=0 avg=4us max=42us mqtt_phase=1
+[0174] [20:01:56.840] drv_soc_ioctl ioctl_cmd->cmd=47.
+[0175] [20:01:56.860] drv_soc_ioctl ioctl_cmd->cmd=6.
+[0176] [20:01:56.863] drv_soc_ioctl ioctl_cmd->cmd=5.
+[0177] [20:01:56.865] drv_soc_ioctl ioctl_cmd->cmd=6.
+[0178] [20:01:56.908] drv_soc_ioctl ioctl_cmd->cmd=6.
+[0179] [20:01:56.910] drv_soc_ioctl ioctl_cmd->cmd=5.
+[0180] [20:01:56.913] drv_soc_ioctl ioctl_cmd->cmd=1.
+[0181] [20:01:56.916] drv_soc_ioctl ioctl_cmd->cmd=3.
+[0182] [20:01:56.919] drv_soc_ioctl ioctl_cmd->cmd=1.
+[0183] [20:01:56.919] +NOTICE:CONNECTED
+[0184] [20:01:56.922] drv_soc_ioctl ioctl_cmd->cmd=6.
+[0185] [20:01:56.924] Srv:548:receive event = 2
+[0186] [20:01:56.927] APP|[WIFI_STA_SAMPLE]::Connect succ!.
+[0187] [20:01:56.932] APP|[WIFI_STA_SAMPLE]::DHCP start.
+# Capture ended: 2026-12-20T20:01:57.183050 lines=187 elapsed=4.57s

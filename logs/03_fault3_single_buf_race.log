@@ -1,0 +1,134 @@
+# Capture started: 2026-12-20T20:00:28.405681 port=/dev/ttyUSB0 baud=115200 duration=20.0s
+[0001] [20:00:28.783] xo update temp:3,diff:0,xo:0x30000
+[0002] [20:00:29.282] [T4][FEAT] frame=452 slot=1 fault=0 mean=500.36 rms=32.07 freq=50.78Hz amp=109.71 hf=0.80 alarm=0 calc=379us dyn_alloc=0
+[0003] [20:00:29.289] [T4][ISR] cnt=7858 dropped=0 avg=3us max=52us mqtt_phase=3
+[SEND] [20:00:29.440] >>> AT+T4F3
+[0004] [20:00:29.444] AT+T4F3
+[0005] [20:00:29.450] [T4][F3] START: single buffer shared by ISR & compute without sync (auto-stop in 16s)
+[0006] [20:00:29.452] OK
+[0007] [20:00:29.610] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0008] [20:00:29.618] [T4][MQTT] pub_feat ok frame=452 mean=500.36 rms=32.07 dom_freq=50.78 hf=0.80 alarm=0 ok_cnt=138
+[0009] [20:00:29.626] [T4][MEM] used=182644 free=175264 max_free_blk=166276 used_blks=347 free_blks=14 peak=186664 fluc=3.08%
+[0010] [20:00:29.635] [T4][STACK] task=t4_ctrl size=4096 curr=608 peak=2212 margin=1884 ratio=54.0% ovf=0 pass70=YES
+[0011] [20:00:29.644] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3328 margin=3328 ratio=50.0% ovf=0 pass70=YES
+[0012] [20:00:29.671] [T4][F3] RACE frame=453 overwritten=128/256 ref(rms=32.85 f=50.78Hz hf=0.67) vs torn(rms=70.73 f=50.78Hz hf=3375.44)
+[0013] [20:00:29.897] APP|[SYS INFO] mem: used:181076, free:176832; log: drop/all[0/0], at_recv 112.
+[0014] [20:00:29.921] [T4][F3] RACE frame=454 overwritten=121/256 ref(rms=94.00 f=250.00Hz hf=34760.13) vs torn(rms=71.86 f=50.78Hz hf=3797.54)
+[0015] [20:00:30.181] [T4][F3] RACE frame=455 overwritten=123/256 ref(rms=33.66 f=50.78Hz hf=1.09) vs torn(rms=70.44 f=50.78Hz hf=3163.53)
+[0016] [20:00:30.441] [T4][F3] RACE frame=456 overwritten=126/256 ref(rms=94.65 f=250.00Hz hf=35593.55) vs torn(rms=71.06 f=50.78Hz hf=3397.36)
+[0017] [20:00:30.701] [T4][F3] RACE frame=457 overwritten=128/256 ref(rms=33.57 f=50.78Hz hf=0.73) vs torn(rms=71.28 f=50.78Hz hf=3501.75)
+[0018] [20:00:30.952] [T4][F3] RACE frame=458 overwritten=120/256 ref(rms=94.70 f=250.00Hz hf=35493.77) vs torn(rms=72.71 f=50.78Hz hf=3976.85)
+[0019] [20:00:31.211] [T4][F3] RACE frame=459 overwritten=122/256 ref(rms=33.04 f=50.78Hz hf=0.75) vs torn(rms=69.62 f=50.78Hz hf=2800.56)
+[0020] [20:00:31.472] [T4][F3] RACE frame=460 overwritten=125/256 ref(rms=94.35 f=250.00Hz hf=35815.63) vs torn(rms=70.80 f=50.78Hz hf=3497.93)
+[0021] [20:00:31.640] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0022] [20:00:31.648] [T4][MQTT] pub_feat ok frame=460 mean=498.41 rms=70.80 dom_freq=50.78 hf=3497.93 alarm=1 ok_cnt=139
+[0023] [20:00:31.731] [T4][F3] RACE frame=461 overwritten=128/256 ref(rms=32.17 f=50.78Hz hf=0.65) vs torn(rms=69.09 f=50.78Hz hf=3201.55)
+[0024] [20:00:31.982] [T4][F3] RACE frame=462 overwritten=120/256 ref(rms=92.79 f=250.00Hz hf=34295.81) vs torn(rms=70.38 f=50.78Hz hf=3712.83)
+[0025] [20:00:32.241] [T4][F3] RACE frame=463 overwritten=123/256 ref(rms=30.83 f=50.78Hz hf=0.57) vs torn(rms=68.76 f=50.78Hz hf=3269.17)
+[0026] [20:00:32.501] [T4][F3] RACE frame=464 overwritten=124/256 ref(rms=92.70 f=250.00Hz hf=35766.50) vs torn(rms=69.09 f=50.78Hz hf=3451.42)
+[0027] [20:00:32.761] [T4][F3] RACE frame=465 overwritten=126/256 ref(rms=29.21 f=50.78Hz hf=1.14) vs torn(rms=68.21 f=50.78Hz hf=3351.92)
+[0028] [20:00:33.013] [T4][F3] RACE frame=466 overwritten=121/256 ref(rms=91.98 f=250.00Hz hf=36336.52) vs torn(rms=70.20 f=250.00Hz hf=4209.08)
+[0029] [20:00:33.271] [T4][F3] RACE frame=467 overwritten=122/256 ref(rms=27.84 f=50.78Hz hf=0.67) vs torn(rms=64.62 f=50.78Hz hf=2627.59)
+[0030] [20:00:33.532] [T4][F3] RACE frame=468 overwritten=123/256 ref(rms=90.58 f=250.00Hz hf=34473.83) vs torn(rms=67.56 f=250.00Hz hf=3701.28)
+[0031] [20:00:33.650] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0032] [20:00:33.658] [T4][MQTT] pub_feat ok frame=468 mean=500.90 rms=67.56 dom_freq=250.00 hf=3701.28 alarm=1 ok_cnt=140
+[0033] [20:00:33.666] [T4][MEM] used=182644 free=175264 max_free_blk=166276 used_blks=347 free_blks=14 peak=186664 fluc=3.08%
+[0034] [20:00:33.675] [T4][STACK] task=t4_ctrl size=4096 curr=608 peak=2212 margin=1884 ratio=54.0% ovf=0 pass70=YES
+[0035] [20:00:33.684] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3328 margin=3328 ratio=50.0% ovf=0 pass70=YES
+[0036] [20:00:33.791] [T4][F3] RACE frame=469 overwritten=127/256 ref(rms=26.24 f=50.78Hz hf=0.73) vs torn(rms=66.21 f=50.78Hz hf=3126.73)
+[0037] [20:00:34.042] [T4][F3] RACE frame=470 overwritten=120/256 ref(rms=90.23 f=250.00Hz hf=35117.01) vs torn(rms=67.67 f=250.00Hz hf=3725.79)
+[0038] [20:00:34.301] [T4][F3] RACE frame=471 overwritten=122/256 ref(rms=25.53 f=50.78Hz hf=0.80) vs torn(rms=65.51 f=250.00Hz hf=3082.21)
+[0039] [20:00:34.562] [T4][F3] RACE frame=472 overwritten=123/256 ref(rms=90.22 f=250.00Hz hf=35526.56) vs torn(rms=66.52 f=250.00Hz hf=3532.18)
+[0040] [20:00:34.821] [T4][F3] RACE frame=473 overwritten=127/256 ref(rms=26.06 f=50.78Hz hf=0.50) vs torn(rms=66.07 f=250.00Hz hf=3286.35)
+[0041] [20:00:35.071] [T4][F3] RACE frame=474 overwritten=119/256 ref(rms=90.11 f=250.00Hz hf=35584.21) vs torn(rms=68.55 f=250.00Hz hf=4371.51)
+[0042] [20:00:35.331] [T4][F3] RACE frame=475 overwritten=121/256 ref(rms=26.04 f=50.78Hz hf=0.88) vs torn(rms=64.46 f=50.78Hz hf=2695.16)
+[0043] [20:00:35.592] [T4][F3] RACE frame=476 overwritten=123/256 ref(rms=90.61 f=250.00Hz hf=35333.87) vs torn(rms=68.56 f=250.00Hz hf=3866.65)
+[0044] [20:00:35.680] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0045] [20:00:35.688] [T4][MQTT] pub_feat ok frame=476 mean=499.68 rms=68.56 dom_freq=250.00 hf=3866.65 alarm=1 ok_cnt=141
+[0046] [20:00:35.851] [T4][F3] RACE frame=477 overwritten=126/256 ref(rms=27.07 f=50.78Hz hf=0.64) vs torn(rms=66.62 f=50.78Hz hf=3069.70)
+[0047] [20:00:36.102] [T4][F3] RACE frame=478 overwritten=119/256 ref(rms=91.22 f=250.00Hz hf=34818.36) vs torn(rms=69.01 f=50.78Hz hf=3832.95)
+[0048] [20:00:36.361] [T4][F3] RACE frame=479 overwritten=120/256 ref(rms=28.14 f=50.78Hz hf=0.68) vs torn(rms=67.86 f=50.78Hz hf=3175.70)
+[0049] [20:00:36.622] [T4][F3] RACE frame=480 overwritten=123/256 ref(rms=92.30 f=250.00Hz hf=36009.53) vs torn(rms=68.95 f=50.78Hz hf=3493.78)
+[0050] [20:00:36.881] [T4][F3] RACE frame=481 overwritten=127/256 ref(rms=29.75 f=50.78Hz hf=0.56) vs torn(rms=68.77 f=50.78Hz hf=3298.11)
+[0051] [20:00:37.132] [T4][F3] RACE frame=482 overwritten=119/256 ref(rms=92.96 f=250.00Hz hf=35545.88) vs torn(rms=72.37 f=50.78Hz hf=4423.19)
+[0052] [20:00:37.391] [T4][F3] RACE frame=483 overwritten=121/256 ref(rms=31.51 f=50.78Hz hf=0.58) vs torn(rms=67.64 f=50.78Hz hf=2576.90)
+[0053] [20:00:37.652] [T4][F3] RACE frame=484 overwritten=124/256 ref(rms=93.37 f=250.00Hz hf=34669.61) vs torn(rms=71.41 f=50.78Hz hf=3758.04)
+[0054] [20:00:37.690] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0055] [20:00:37.698] [T4][MQTT] pub_feat ok frame=484 mean=499.35 rms=71.41 dom_freq=50.78 hf=3758.04 alarm=1 ok_cnt=142
+[0056] [20:00:37.706] [T4][MEM] used=182644 free=175264 max_free_blk=166276 used_blks=347 free_blks=14 peak=186664 fluc=3.08%
+[0057] [20:00:37.715] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=2212 margin=1884 ratio=54.0% ovf=0 pass70=YES
+[0058] [20:00:37.724] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3328 margin=3328 ratio=50.0% ovf=0 pass70=YES
+[0059] [20:00:37.912] [T4][F3] RACE frame=485 overwritten=127/256 ref(rms=32.58 f=50.78Hz hf=1.24) vs torn(rms=70.41 f=50.78Hz hf=3176.80)
+[0060] [20:00:38.172] [T4][F3] RACE frame=486 overwritten=129/256 ref(rms=94.22 f=250.00Hz hf=35407.16) vs torn(rms=70.82 f=50.78Hz hf=3308.65)
+[0061] [20:00:38.421] [T4][F3] RACE frame=487 overwritten=121/256 ref(rms=33.62 f=50.78Hz hf=0.91) vs torn(rms=69.91 f=50.78Hz hf=2970.24)
+[0062] [20:00:38.682] [T4][F3] RACE frame=488 overwritten=124/256 ref(rms=95.03 f=250.00Hz hf=35652.27) vs torn(rms=71.44 f=50.78Hz hf=3450.70)
+[0063] [20:00:38.942] [T4][F3] RACE frame=489 overwritten=125/256 ref(rms=33.59 f=50.78Hz hf=0.61) vs torn(rms=71.15 f=50.78Hz hf=3308.36)
+[0064] [20:00:39.202] [T4][F3] RACE frame=490 overwritten=128/256 ref(rms=95.14 f=250.00Hz hf=36732.95) vs torn(rms=71.34 f=50.78Hz hf=3379.13)
+[0065] [20:00:39.451] [T4][F3] RACE frame=491 overwritten=121/256 ref(rms=32.97 f=50.78Hz hf=0.72) vs torn(rms=68.24 f=50.78Hz hf=2655.48)
+[0066] [20:00:39.712] [T4][F3] RACE frame=492 overwritten=123/256 ref(rms=93.74 f=250.00Hz hf=34649.69) vs torn(rms=71.56 f=50.78Hz hf=3841.74)
+[0067] [20:00:39.720] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0068] [20:00:39.728] [T4][MQTT] pub_feat ok frame=492 mean=501.27 rms=71.56 dom_freq=50.78 hf=3841.74 alarm=1 ok_cnt=143
+[0069] [20:00:39.897] APP|[SYS INFO] mem: used:181076, free:176832; log: drop/all[0/0], at_recv 112.
+[0070] [20:00:39.971] [T4][F3] RACE frame=493 overwritten=126/256 ref(rms=32.10 f=50.78Hz hf=0.67) vs torn(rms=68.93 f=50.78Hz hf=3144.78)
+[0071] [20:00:40.232] [T4][F3] RACE frame=494 overwritten=127/256 ref(rms=93.09 f=250.00Hz hf=34795.81) vs torn(rms=69.31 f=50.78Hz hf=3244.07)
+[0072] [20:00:40.482] [T4][F3] RACE frame=495 overwritten=120/256 ref(rms=30.86 f=50.78Hz hf=1.14) vs torn(rms=67.72 f=50.78Hz hf=2980.69)
+[0073] [20:00:40.742] [T4][F3] RACE frame=496 overwritten=122/256 ref(rms=93.01 f=250.00Hz hf=36582.69) vs torn(rms=69.81 f=50.78Hz hf=3620.43)
+[0074] [20:00:41.001] [T4][F3] RACE frame=497 overwritten=126/256 ref(rms=29.25 f=50.78Hz hf=0.74) vs torn(rms=67.54 f=50.78Hz hf=3181.71)
+[0075] [20:00:41.262] [T4][F3] RACE frame=498 overwritten=127/256 ref(rms=91.69 f=250.00Hz hf=35385.06) vs torn(rms=67.49 f=50.78Hz hf=3356.32)
+[0076] [20:00:41.511] [T4][F3] RACE frame=499 overwritten=120/256 ref(rms=27.62 f=50.78Hz hf=0.68) vs torn(rms=65.50 f=50.78Hz hf=2706.27)
+[0077] [20:00:41.730] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0078] [20:00:41.738] [T4][MQTT] pub_feat ok frame=499 mean=499.86 rms=65.50 dom_freq=50.78 hf=2706.27 alarm=1 ok_cnt=144
+[0079] [20:00:41.747] [T4][MEM] used=182644 free=175264 max_free_blk=166276 used_blks=347 free_blks=14 peak=186664 fluc=3.08%
+[0080] [20:00:41.755] [T4][STACK] task=t4_ctrl size=4096 curr=608 peak=2212 margin=1884 ratio=54.0% ovf=0 pass70=YES
+[0081] [20:00:41.763] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3328 margin=3328 ratio=50.0% ovf=0 pass70=YES
+[0082] [20:00:41.775] [T4][F3] RACE frame=500 overwritten=122/256 ref(rms=91.13 f=250.00Hz hf=35626.53) vs torn(rms=68.16 f=250.00Hz hf=3901.73)
+[0083] [20:00:42.032] [T4][F3] RACE frame=501 overwritten=124/256 ref(rms=26.40 f=50.78Hz hf=0.80) vs torn(rms=65.45 f=250.00Hz hf=3090.30)
+[0084] [20:00:42.292] [T4][F3] RACE frame=502 overwritten=128/256 ref(rms=89.90 f=250.00Hz hf=34533.43) vs torn(rms=66.44 f=250.00Hz hf=3375.30)
+[0085] [20:00:42.541] [T4][F3] RACE frame=503 overwritten=119/256 ref(rms=26.07 f=50.78Hz hf=0.55) vs torn(rms=65.07 f=50.78Hz hf=2859.54)
+[0086] [20:00:42.801] [T4][F3] RACE frame=504 overwritten=121/256 ref(rms=90.15 f=250.00Hz hf=35657.82) vs torn(rms=66.87 f=250.00Hz hf=3649.73)
+[0087] [20:00:42.806] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PINGREQ (0)
+[0088] [20:00:42.890] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- PINGRESP
+[0089] [20:00:43.062] [T4][F3] RACE frame=505 overwritten=124/256 ref(rms=25.53 f=50.78Hz hf=0.91) vs torn(rms=64.90 f=50.78Hz hf=2928.88)
+[0090] [20:00:43.322] [T4][F3] RACE frame=506 overwritten=127/256 ref(rms=90.46 f=250.00Hz hf=35965.75) vs torn(rms=66.88 f=250.00Hz hf=3513.74)
+[0091] [20:00:43.571] [T4][F3] RACE frame=507 overwritten=119/256 ref(rms=26.10 f=50.78Hz hf=0.59) vs torn(rms=64.48 f=50.78Hz hf=2689.65)
+[0092] [20:00:43.760] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0093] [20:00:43.768] [T4][MQTT] pub_feat ok frame=507 mean=500.52 rms=64.48 dom_freq=50.78 hf=2689.65 alarm=1 ok_cnt=145
+[0094] [20:00:43.832] [T4][F3] RACE frame=508 overwritten=122/256 ref(rms=90.25 f=250.00Hz hf=34237.79) vs torn(rms=68.45 f=250.00Hz hf=3848.44)
+[0095] [20:00:44.092] [T4][F3] RACE frame=509 overwritten=125/256 ref(rms=26.81 f=50.78Hz hf=0.60) vs torn(rms=66.89 f=50.78Hz hf=3123.74)
+[0096] [20:00:44.352] [T4][F3] RACE frame=510 overwritten=127/256 ref(rms=91.27 f=250.00Hz hf=35541.81) vs torn(rms=67.99 f=50.78Hz hf=3471.32)
+[0097] [20:00:44.602] [T4][F3] RACE frame=511 overwritten=120/256 ref(rms=28.18 f=50.78Hz hf=0.83) vs torn(rms=66.76 f=50.78Hz hf=2884.74)
+[0098] [20:00:44.862] [T4][F3] RACE frame=512 overwritten=121/256 ref(rms=92.49 f=250.00Hz hf=36005.94) vs torn(rms=69.94 f=50.78Hz hf=3814.11)
+[0099] [20:00:45.121] [T4][F3] RACE frame=513 overwritten=124/256 ref(rms=29.92 f=50.78Hz hf=0.58) vs torn(rms=67.91 f=50.78Hz hf=2974.83)
+[0100] [20:00:45.382] [T4][F3] RACE frame=514 overwritten=126/256 ref(rms=92.89 f=250.00Hz hf=35571.45) vs torn(rms=69.96 f=50.78Hz hf=3579.63)
+[0101] [20:00:45.503] [T4][F3] DONE: auto-exit back to NORMAL
+[0102] [20:00:45.767] [T4][FEAT] frame=516 slot=0 fault=0 mean=500.48 rms=32.01 freq=50.78Hz amp=108.41 hf=0.78 alarm=0 calc=379us dyn_alloc=0
+[0103] [20:00:45.773] [T4][ISR] cnt=24242 dropped=0 avg=4us max=52us mqtt_phase=3
+[0104] [20:00:45.778] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0105] [20:00:45.789] [T4][CHUNK] frame=516 chunk=0/8 ok len=275 mem_before=181464 mem_after=183032 delta=1568 tx_buf=0xa2b444
+[0106] [20:00:46.140] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0107] [20:00:46.149] [T4][CHUNK] frame=516 chunk=1/8 ok len=275 mem_before=181464 mem_after=183032 delta=1568 tx_buf=0xa2b444
+[SEND] [20:00:46.450] >>> AT+T4STAT
+[0108] [20:00:46.455] AT+T4STAT
+[0109] [20:00:46.463] [T4][STAT] stage=OPT_4_FINAL_ALL_OPTIMIZED fault_wave=0 mqtt_phase=3 pub_ok=147 pub_fail=0 disc=0
+[0110] [20:00:46.469] [T4][ISR] cnt=24933 dropped=0 avg=4us max=52us mqtt_phase=3
+[0111] [20:00:46.477] [T4][MEM] used=181516 free=176392 max_free_blk=166276 used_blks=349 free_blks=14 peak=186664 fluc=3.08%
+[0112] [20:00:46.486] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=2212 margin=1884 ratio=54.0% ovf=0 pass70=YES
+[0113] [20:00:46.494] [T4][STACK] task=t4_mqtt size=6656 curr=528 peak=3328 margin=3328 ratio=50.0% ovf=0 pass70=YES
+[0114] [20:00:46.494] OK
+[0115] [20:00:46.500] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0116] [20:00:46.511] [T4][CHUNK] frame=516 chunk=2/8 ok len=275 mem_before=181464 mem_after=183032 delta=1568 tx_buf=0xa2b444
+[0117] [20:00:46.798] [T4][FEAT] frame=520 slot=0 fault=0 mean=499.56 rms=33.34 freq=50.78Hz amp=118.31 hf=1.19 alarm=0 calc=381us dyn_alloc=0
+[0118] [20:00:46.804] [T4][ISR] cnt=25266 dropped=0 avg=4us max=52us mqtt_phase=3
+[0119] [20:00:46.860] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0120] [20:00:46.869] [T4][CHUNK] frame=516 chunk=3/8 ok len=275 mem_before=181464 mem_after=183032 delta=1568 tx_buf=0xa2b444
+[0121] [20:00:47.220] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0122] [20:00:47.229] [T4][CHUNK] frame=516 chunk=4/8 ok len=275 mem_before=181464 mem_after=183032 delta=1568 tx_buf=0xa2b444
+[0123] [20:00:47.580] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0124] [20:00:47.589] [T4][CHUNK] frame=516 chunk=5/8 ok len=275 mem_before=181464 mem_after=183032 delta=1568 tx_buf=0xa2b444
+[0125] [20:00:47.828] [T4][FEAT] frame=524 slot=0 fault=0 mean=499.47 rms=32.64 freq=50.78Hz amp=112.99 hf=0.74 alarm=0 calc=381us dyn_alloc=0
+[0126] [20:00:47.835] [T4][ISR] cnt=26290 dropped=0 avg=4us max=52us mqtt_phase=3
+[0127] [20:00:47.941] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0128] [20:00:47.949] [T4][CHUNK] frame=516 chunk=6/8 ok len=275 mem_before=181076 mem_after=182644 delta=1568 tx_buf=0xa2b444
+[0129] [20:00:48.300] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0130] [20:00:48.309] [T4][CHUNK] frame=516 chunk=7/8 ok len=275 mem_before=181076 mem_after=182644 delta=1568 tx_buf=0xa2b444
+# Capture ended: 2026-12-20T20:00:48.410151 lines=130 elapsed=20.01s

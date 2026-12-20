@@ -1,0 +1,483 @@
+# Capture started: 2026-12-20T20:04:19.940318 port=/dev/ttyUSB0 baud=115200 duration=72.0s
+[0001] [20:04:20.522] [T4][FEAT] frame=72 slot=1 fault=0 mean=500.77 rms=33.60 freq=50.78Hz amp=120.61 hf=0.85 alarm=0 calc=375us dyn_alloc=0
+[0002] [20:04:20.529] [T4][ISR] cnt=18437 dropped=0 avg=3us max=45us mqtt_phase=3
+[0003] [20:04:21.486] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0004] [20:04:21.494] [T4][MQTT] pub_feat ok frame=75 mean=499.62 rms=33.15 dom_freq=50.78 hf=1.29 alarm=0 ok_cnt=16
+[0005] [20:04:21.502] [T4][MEM] used=185448 free=172460 max_free_blk=167124 used_blks=353 free_blks=7 peak=185448 fluc=0.85%
+[0006] [20:04:21.511] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=1964 margin=2132 ratio=47.9% ovf=0 pass70=YES
+[0007] [20:04:21.519] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3264 margin=3392 ratio=49.0% ovf=0 pass70=YES
+[0008] [20:04:21.555] [T4][FEAT] frame=76 slot=1 fault=0 mean=500.57 rms=32.52 freq=50.78Hz amp=113.15 hf=0.72 alarm=0 calc=381us dyn_alloc=0
+[0009] [20:04:21.562] [T4][ISR] cnt=19464 dropped=0 avg=3us max=45us mqtt_phase=3
+[0010] [20:04:22.516] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0011] [20:04:22.525] [T4][CHUNK] frame=79 chunk=0/8 ok len=274 mem_before=183880 mem_after=185448 delta=1568 tx_buf=0xa2b444
+[0012] [20:04:22.583] [T4][FEAT] frame=80 slot=1 fault=0 mean=499.66 rms=30.01 freq=50.78Hz amp=95.26 hf=1.02 alarm=0 calc=383us dyn_alloc=0
+[0013] [20:04:22.589] [T4][ISR] cnt=20485 dropped=0 avg=3us max=45us mqtt_phase=3
+[0014] [20:04:22.876] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0015] [20:04:22.885] [T4][CHUNK] frame=79 chunk=1/8 ok len=274 mem_before=183880 mem_after=185448 delta=1568 tx_buf=0xa2b444
+[0016] [20:04:23.083] APP|[SYS INFO] mem: used:183880, free:174028; log: drop/all[0/0], at_recv 0.
+[0017] [20:04:23.237] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0018] [20:04:23.246] [T4][CHUNK] frame=79 chunk=2/8 ok len=274 mem_before=183880 mem_after=185448 delta=1568 tx_buf=0xa2b444
+[0019] [20:04:23.596] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0020] [20:04:23.604] [T4][CHUNK] frame=79 chunk=3/8 ok len=274 mem_before=183880 mem_after=185448 delta=1568 tx_buf=0xa2b444
+[0021] [20:04:23.615] [T4][FEAT] frame=84 slot=1 fault=0 mean=499.82 rms=26.90 freq=50.78Hz amp=75.45 hf=0.71 alarm=0 calc=389us dyn_alloc=0
+[0022] [20:04:23.620] [T4][ISR] cnt=21509 dropped=0 avg=3us max=45us mqtt_phase=3
+[0023] [20:04:23.956] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0024] [20:04:23.965] [T4][CHUNK] frame=79 chunk=4/8 ok len=274 mem_before=183880 mem_after=185448 delta=1568 tx_buf=0xa2b444
+[0025] [20:04:24.316] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0026] [20:04:24.325] [T4][CHUNK] frame=79 chunk=5/8 ok len=274 mem_before=183880 mem_after=185448 delta=1568 tx_buf=0xa2b444
+[0027] [20:04:24.644] [T4][FEAT] frame=88 slot=1 fault=0 mean=499.94 rms=25.65 freq=50.78Hz amp=69.62 hf=0.51 alarm=0 calc=382us dyn_alloc=0
+[0028] [20:04:24.650] [T4][ISR] cnt=22533 dropped=0 avg=3us max=45us mqtt_phase=3
+[0029] [20:04:24.676] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0030] [20:04:24.685] [T4][CHUNK] frame=79 chunk=6/8 ok len=274 mem_before=183880 mem_after=185448 delta=1568 tx_buf=0xa2b444
+[0031] [20:04:25.036] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0032] [20:04:25.045] [T4][CHUNK] frame=79 chunk=7/8 ok len=274 mem_before=183880 mem_after=185448 delta=1568 tx_buf=0xa2b444
+[0033] [20:04:25.390] [T4][CHUNK_DONE] frame=79 sent=8/8 total_ok=16 total_fail=0
+[0034] [20:04:25.401] [T4][MEM] used=183880 free=174028 max_free_blk=167124 used_blks=352 free_blks=7 peak=185448 fluc=0.85%
+[0035] [20:04:25.409] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=2244 margin=1852 ratio=54.7% ovf=0 pass70=YES
+[0036] [20:04:25.417] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3264 margin=3392 ratio=49.0% ovf=0 pass70=YES
+[0037] [20:04:25.617] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0038] [20:04:25.625] [T4][MQTT] pub_feat ok frame=91 mean=500.55 rms=25.87 dom_freq=50.78 hf=0.66 alarm=0 ok_cnt=25
+[0039] [20:04:25.674] [T4][FEAT] frame=92 slot=1 fault=0 mean=500.32 rms=26.57 freq=50.78Hz amp=73.92 hf=0.66 alarm=0 calc=385us dyn_alloc=0
+[0040] [20:04:25.680] [T4][ISR] cnt=23557 dropped=0 avg=3us max=45us mqtt_phase=3
+[0041] [20:04:26.704] [T4][FEAT] frame=96 slot=1 fault=0 mean=500.57 rms=28.92 freq=50.78Hz amp=88.19 hf=0.72 alarm=0 calc=374us dyn_alloc=0
+[0042] [20:04:26.711] [T4][ISR] cnt=24581 dropped=0 avg=3us max=45us mqtt_phase=3
+[0043] [20:04:27.626] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0044] [20:04:27.634] [T4][MQTT] pub_feat ok frame=99 mean=499.36 rms=31.46 dom_freq=50.78 hf=0.73 alarm=0 ok_cnt=26
+[0045] [20:04:27.642] [T4][MEM] used=185448 free=172460 max_free_blk=167124 used_blks=353 free_blks=7 peak=185448 fluc=0.85%
+[0046] [20:04:27.651] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=2244 margin=1852 ratio=54.7% ovf=0 pass70=YES
+[0047] [20:04:27.659] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3264 margin=3392 ratio=49.0% ovf=0 pass70=YES
+[0048] [20:04:27.734] [T4][FEAT] frame=100 slot=1 fault=0 mean=499.23 rms=32.06 freq=50.78Hz amp=108.71 hf=1.29 alarm=0 calc=388us dyn_alloc=0
+[0049] [20:04:27.741] [T4][ISR] cnt=25605 dropped=0 avg=3us max=45us mqtt_phase=3
+[0050] [20:04:28.765] [T4][FEAT] frame=104 slot=1 fault=0 mean=499.39 rms=33.55 freq=50.78Hz amp=119.52 hf=0.62 alarm=0 calc=382us dyn_alloc=0
+[0051] [20:04:28.771] [T4][ISR] cnt=26629 dropped=0 avg=3us max=45us mqtt_phase=3
+[0052] [20:04:29.657] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0053] [20:04:29.665] [T4][MQTT] pub_feat ok frame=107 mean=500.32 rms=33.33 dom_freq=50.78 hf=0.73 alarm=0 ok_cnt=27
+[0054] [20:04:29.795] [T4][FEAT] frame=108 slot=1 fault=0 mean=499.98 rms=33.13 freq=50.78Hz amp=117.75 hf=0.65 alarm=0 calc=388us dyn_alloc=0
+[0055] [20:04:29.802] [T4][ISR] cnt=27653 dropped=0 avg=3us max=45us mqtt_phase=3
+[0056] [20:04:30.825] [T4][FEAT] frame=112 slot=1 fault=0 mean=500.40 rms=30.04 freq=50.78Hz amp=96.06 hf=0.72 alarm=0 calc=390us dyn_alloc=0
+[0057] [20:04:30.832] [T4][ISR] cnt=28677 dropped=0 avg=3us max=45us mqtt_phase=3
+[0058] [20:04:31.666] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0059] [20:04:31.674] [T4][MQTT] pub_feat ok frame=115 mean=499.66 rms=27.79 dom_freq=50.78 hf=0.95 alarm=0 ok_cnt=28
+[0060] [20:04:31.683] [T4][MEM] used=185448 free=172460 max_free_blk=167124 used_blks=353 free_blks=7 peak=185448 fluc=0.85%
+[0061] [20:04:31.691] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=2244 margin=1852 ratio=54.7% ovf=0 pass70=YES
+[0062] [20:04:31.700] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3264 margin=3392 ratio=49.0% ovf=0 pass70=YES
+[0063] [20:04:31.856] [T4][FEAT] frame=116 slot=1 fault=0 mean=500.56 rms=26.65 freq=50.78Hz amp=74.86 hf=0.50 alarm=0 calc=387us dyn_alloc=0
+[0064] [20:04:31.862] [T4][ISR] cnt=29701 dropped=0 avg=3us max=45us mqtt_phase=3
+[SEND] [20:04:31.963] >>> AT+T4F1
+[0065] [20:04:31.967] AT+T4F1
+[0066] [20:04:31.974] [T4][F1] START: heavy DFT moved into 1kHz sampling ISR (auto-stop in 24s)
+[0067] [20:04:31.974] OK
+[0068] [20:04:34.832] [T4][F1] CPU_STARVE loops=150 isr_dropped=1542 isr_max=8065us
+[0069] [20:04:36.228] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PINGREQ (0)
+[0070] [20:04:37.271] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- PINGRESP
+[0071] [20:04:37.370] [T4][F1] CPU_STARVE loops=300 isr_dropped=2922 isr_max=8073us
+[0072] [20:04:39.852] [T4][F1] CPU_STARVE loops=450 isr_dropped=4266 isr_max=8073us
+[0073] [20:04:42.332] [T4][F1] CPU_STARVE loops=600 isr_dropped=5610 isr_max=8073us
+[0074] [20:04:44.804] [T4][F1] CPU_STARVE loops=750 isr_dropped=6948 isr_max=8073us
+[0075] [20:04:47.285] [T4][F1] CPU_STARVE loops=900 isr_dropped=8292 isr_max=8073us
+[0076] [20:04:47.354] Name                   TaskEntryAddr       TID    Priority   Status       StackSize    WaterLine      StackPoint             TopOfStack             SemID        EventMask  CPUP  CPUP 10.0s  CPUP  1.0s  
+[0077] [20:04:47.371] ----                   -------------       ---    --------   --------     ---------    ----------     ----------             ----------             ----------   ---------  ----  ----------  ----------  
+[0078] [20:04:47.387] Swt_Task               0x00a0cb00          0x1    0          Suspend      0x800        0x478          0x00a30440             0x00a2fdb0             0xffffffff   0x0         0.0      0.0        0.0   
+[0079] [20:04:47.407] IdleCore000            0x00a0c212          0x2    31         Ready        0x400        0x284          0x00a30770             0x00a305d0             0xffffffff   0x0        63.9      0.0        0.0   
+[0080] [20:04:47.424] dfx_msg                0x0026677a          0x3    5          Pend         0x800        0x1b4          0x00a33340             0x00a32cf0             0xffffffff   0x0         0.0      0.0        0.0   
+[0081] [20:04:47.440] app                    0x00269ef4          0x4    27         Ready        0x800        0x348          0x00a33d80             0x00a33710             0xffffffff   0x0         0.0      0.0        0.0   
+[0082] [20:04:47.457] log                    0x0037969e          0x5    25         Pend         0x800        0x194          0x00a345a0             0x00a33f30             0x1          0x0         0.0      0.0        0.0   
+[0083] [20:04:47.476] bt                     0x0014d368          0x6    1          Pend         0xe00        0x3e4          0x00a353a0             0x00a34750             0xffffffff   0x0         0.1      0.0        0.0   
+[0084] [20:04:47.493] bt_sdk                 0x0032c3ba          0x7    12         Pend         0x800        0x1b4          0x00a35bc0             0x00a35570             0xffffffff   0x0         0.0      0.0        0.0   
+[0085] [20:04:47.510] bth_sdk                0x00340a5e          0x8    13         Pend         0x800        0x164          0x00a36420             0x00a35d80             0x5          0x0         0.0      0.0        0.0   
+[0086] [20:04:47.526] recvBthDataTask        0x00344600          0x9    10         Pend         0x800        0x194          0x00a36c10             0x00a365a0             0xffffffff   0x0         0.0      0.0        0.0   
+[0087] [20:04:47.546] bt_service             0x0032afa4          0xa    12         Pend         0x1000       0x1c4          0x00a37c00             0x00a36dc0             0xffffffff   0x0         0.0      0.0        0.0   
+[0088] [20:04:47.562] at                     0x0025d844          0xb    1          Pend         0x2000       0x474          0x00a39c50             0x00a37de0             0xffffffff   0x0         0.0      0.0        0.0   
+[0089] [20:04:47.579] mqtt                   0x0037b5ae          0xc    10         PendTime     0x1000       0x864          0x00a509a0             0x00a4fe90             0x14001a     0x0         0.0      0.1        0.0   
+[0090] [20:04:47.596] radar_driver           0x003681ec          0xd    23         Pend         0x800        0x1a0          0x00a3c480             0x00a3be10             0xffffffff   0x3         0.0      0.0        0.0   
+[0091] [20:04:47.615] radar_feature          0x00368c10          0xe    24         Pend         0x2600       0x478          0x00a3eaa0             0x00a3c630             0xffffffff   0xf         0.0      0.0        0.0   
+[0092] [20:04:47.632] t4_ctrl                0x00362848          0xf    11         Running      0x1000       0x8c4          0x00a3f900             0x00a3ec50             0xffffffff   0x0        32.8     98.8       98.0   
+[0093] [20:04:47.648] t4_mqtt                0x00362436          0x10   27         Ready        0x1a00       0xcc0          0x00a41450             0x00a3fc60             0xffffffff   0x1         1.2      0.0        0.0   
+[0094] [20:04:47.665] schedule_loop          0x0032b5dc          0x11   11         Pend         0xa00        0x164          0x00a42c90             0x00a423f0             0x4          0x0         0.0      0.0        0.0   
+[0095] [20:04:47.684] wifi_frw_msg           0x0027df8e          0x12   4          Pend         0x1400       0x89c          0x00a445a0             0x00a43310             0xffffffff   0x1         0.4      0.4        1.0   
+[0096] [20:04:47.701] wifi_frw_txdata        0x0027df8e          0x13   4          Pend         0x1000       0x264          0x00a45630             0x00a447a0             0xffffffff   0x1         0.0      0.0        0.0   
+[0097] [20:04:47.718] wifi_frw               0x00128d80          0x14   5          Pend         0x1000       0x95c          0x00a47c50             0x00a46dc0             0xffffffff   0x1         0.9      0.7        1.0   
+[0098] [20:04:47.734] tcpip_thread           0x00283120          0x15   5          PendTime     0x1000       0x404          0x00a48e30             0x00a47ff0             0xffffffff   0x1         0.0      0.0        0.0   
+[0099] [20:04:47.754] wpa_supplicant         0x002cb780          0x16   4          Pend         0x1800       0xa94          0x00a4bd80             0x00a4a780             0xffffffff   0x7         0.3      0.0        0.0   
+[0100] [20:04:47.754] APP|exception:8000000c
+[0101] [20:04:47.757] APP|Oops:NMI
+[0102] [20:04:47.757] task:t4_ctrl
+[0103] [20:04:47.759] thrdPid:0xf
+[0104] [20:04:47.759] type:0xc
+[0105] [20:04:47.760] nestCnt:0
+[0106] [20:04:47.762] phase:Task
+[0107] [20:04:47.762] ccause:0x0
+[0108] [20:04:47.765] mcause:0x8000000c
+[0109] [20:04:47.765] mtval:0x0
+[0110] [20:04:47.765] gp:0xa11c3c
+[0111] [20:04:47.768] mstatus:0x80007880
+[0112] [20:04:47.768] mepc:0x364fb2
+[0113] [20:04:47.770] ra:0x3628f4
+[0114] [20:04:47.770] sp:0xa3fa20
+[0115] [20:04:47.771] tp:0x0
+[0116] [20:04:47.771] t0:0x8
+[0117] [20:04:47.773] t1:0x634b00
+[0118] [20:04:47.773] t2:0x200
+[0119] [20:04:47.773] s0:0xa2b1f8
+[0120] [20:04:47.776] s1:0x387
+[0121] [20:04:47.776] a0:0xa2aff4
+[0122] [20:04:47.776] a1:0x100
+[0123] [20:04:47.779] a2:0x6f
+[0124] [20:04:47.779] a3:0x626d
+[0125] [20:04:47.779] a4:0xa2bdc4
+[0126] [20:04:47.782] a5:0x62dc00
+[0127] [20:04:47.782] a6:0xe4
+[0128] [20:04:47.782] a7:0xa2b1bc
+[0129] [20:04:47.784] s2:0x0
+[0130] [20:04:47.784] s3:0x130c5
+[0131] [20:04:47.784] s4:0xa1448c
+[0132] [20:04:47.787] s5:0xa2adb0
+[0133] [20:04:47.787] s6:0xa2adf4
+[0134] [20:04:47.787] s7:0xa2ad00
+[0135] [20:04:47.790] s8:0x7070707
+[0136] [20:04:47.790] s9:0x6060606
+[0137] [20:04:47.793] s10:0x5050505
+[0138] [20:04:47.793] s11:0x4040404
+[0139] [20:04:47.793] t3:0x80
+[0140] [20:04:47.795] t4:0x6f00
+[0141] [20:04:47.796] t5:0x80
+[0142] [20:04:47.796] t6:0x365000
+[0143] [20:04:47.798] APP|cxcptsc = 0x0
+[0144] [20:04:47.801] APP|*******backtrace begin*******
+[0145] [20:04:47.804] fp error, backtrace failed!
+[0146] [20:04:47.807] APP|*******backtrace end*******
+[0147] [20:04:47.810] APP|*******stack txt info begin*******
+[0148] [20:04:47.815] APP|traceback 1 -- sp addr= 0xa3fa24    sp content= 0x364fb2
+[0149] [20:04:47.821] APP|traceback 16 -- sp addr= 0xa3fa60    sp content= 0x365000
+[0150] [20:04:47.826] APP|traceback 31 -- sp addr= 0xa3fa9c    sp content= 0x3628f4
+[0151] [20:04:47.832] APP|traceback 59 -- sp addr= 0xa3fb0c    sp content= 0xa0d39c
+[0152] [20:04:47.837] APP|traceback 67 -- sp addr= 0xa3fb2c    sp content= 0x3628d2
+[0153] [20:04:47.843] APP|traceback 73 -- sp addr= 0xa3fb44    sp content= 0xa0c22e
+[0154] [20:04:47.847] APP|*******stack txt info end*******
+[0155] [20:04:47.890] APP|Reboot core:2 cause 0x2008boot.
+[0156] [20:04:47.937] Flash Init Fail! ret = 0x80001341
+[0157] [20:04:47.940] verify_public_rootkey secure verify disable!
+[0158] [20:04:47.942] verify_params_key_area secure verify disable!
+[0159] [20:04:47.949] verify_params_area_info secure verify disable!
+[0160] [20:04:47.952] verify_image_key_area secure verify disable!
+[0161] [20:04:47.958] verify_image_code_info secure verify disable!
+[0162] [20:04:48.019] SSB Uart Init Succ!
+[0163] [20:04:48.021] SSB Flash Init Succ!
+[0164] [20:04:48.024] verify_image_key_area secure verify disable!
+[0165] [20:04:48.030] verify_image_code_info secure verify disable!
+[0166] [20:04:48.048] Flashboot Uart Init Succ!
+[0167] [20:04:48.051] Flashboot Malloc Init Succ!
+[0168] [20:04:48.053] Flash Init Succ!
+[0169] [20:04:48.054] No need to fix SR!
+[0170] [20:04:48.059] io level work in hw mode, level[chip]:0x33
+[0171] [20:04:48.062] flashboot version : 1.10.102
+[0172] [20:04:48.062] [UPG] upgrade init OK!
+[0173] [20:04:48.065] No need to upgrade...
+[0174] [20:04:48.067] flash_encrypt disable.
+[0175] [20:04:48.070] verify_image_key_area secure verify disable!
+[0176] [20:04:48.076] verify_image_code_info secure verify disable!
+[0177] [20:04:48.524] APP|dbg uart init ok.
+[0178] [20:04:48.526] [UPG] upgrade init OK!
+[0179] [20:04:48.532] APP|init_sle_mac, mac_addr:0x50,0x69,0x1c,0x57,0x**,0x**,
+[0180] [20:04:48.537] APP|init_dev_addr, mac_addr:0x50,0x69,0x1c,0x f,0x**,0x**,
+[0181] [20:04:48.537] xo_trim_temp_comp val:0 0
+[0182] [20:04:48.540] los_at_plt_cmd_register EXCUTE
+[0183] [20:04:48.543] APP|thread[11] func null
+[0184] [20:04:48.546] cpu 0 entering scheduler
+[0185] [20:04:48.611] APP|btc open
+[0186] [20:04:48.617] [RADAR_LOG] alg ctrl read from nv [1][2][0][0][1][1][20]
+[0187] [20:04:48.618] device_main_init: 0!
+[0188] [20:04:48.620] ===hal_initialize_phy===226===
+[0189] [20:04:48.623] device_module_init:: succ!
+[0190] [20:04:48.628] cali_set_cali_mask:old[0x0] -> new[0x1fa2]
+[0191] [20:04:48.629] fe_rf_initialize
+[0192] [20:04:48.633] cali_offline_cali_entry enter
+[0193] [20:04:48.652] cali_set_cali_done_flag:old[0x0] -> new[0x1]
+[0194] [20:04:48.654] rf cali OK. time cost:22, ret:0
+[0195] [20:04:48.660] [T4][BOOT] stage=OPT_4_FINAL_ALL_OPTIMIZED fs=1000Hz frame=256 ctrl_tid=15
+[0196] [20:04:48.665] [T4][MQTT] connecting Wi-Fi ssid=Magic6_Pro ...
+[0197] [20:04:48.671] APP|[WIFI_STA_SAMPLE]::wifi_event_cb register succ.
+[0198] [20:04:48.674] APP|[WIFI_STA_SAMPLE]::wifi init succ.
+[0199] [20:04:48.676] drv_soc_ioctl ioctl_cmd->cmd=7.
+[0200] [20:04:48.679] drv_soc_ioctl ioctl_cmd->cmd=9.
+[0201] [20:04:48.682] drv_soc_ioctl ioctl_cmd->cmd=17.
+[0202] [20:04:48.685] drv_soc_ioctl ioctl_cmd->cmd=13.
+[0203] [20:04:48.688] drv_soc_ioctl ioctl_cmd->cmd=35.
+[0204] [20:04:48.690] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0205] [20:04:48.693] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0206] [20:04:48.696] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0207] [20:04:48.699] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0208] [20:04:48.702] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0209] [20:04:48.704] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0210] [20:04:48.707] drv_soc_ioctl ioctl_cmd->cmd=41.
+[0211] [20:04:48.712] APP|[WIFI_STA_SAMPLE]::STA enable succ.
+[0212] [20:04:48.715] APP|[WIFI_STA_SAMPLE]::Scan start!
+[0213] [20:04:48.718] drv_soc_ioctl ioctl_cmd->cmd=14.
+[0214] [20:04:49.498] hmac_single_hal_device_scan_complete:vap[1] time[762] chan_cnt[13] chan_0[1] back[0] event[6] mode[0]
+[0215] [20:04:49.504] Scan::vap[1] find bss_num[8] in regdomain, other bss_num[0]
+[0216] [20:04:49.504] Srv:548:receive event = 1
+[0217] [20:04:49.509] APP|[WIFI_STA_SAMPLE]::Scan done!.
+[0218] [20:04:49.512] Srv:1724:sta_scan_results cnt 8
+[0219] [20:04:49.515] APP|[WIFI_STA_SAMPLE]::Connect start.
+[0220] [20:04:49.520] Srv:find ssid[Magic6_Pro] auth type[2] pairwise[1] ft_flag[0]
+[0221] [20:04:49.618] drv_soc_ioctl ioctl_cmd->cmd=47.
+[0222] [20:04:49.621] drv_soc_ioctl ioctl_cmd->cmd=47.
+[0223] [20:04:49.624] drv_soc_ioctl ioctl_cmd->cmd=47.
+[0224] [20:04:49.627] drv_soc_ioctl ioctl_cmd->cmd=16.
+[0225] [20:04:49.639] [T4][FEAT] frame=4 slot=1 fault=0 mean=499.53 rms=31.99 freq=50.78Hz amp=108.46 hf=0.68 alarm=0 calc=639us dyn_alloc=0
+[0226] [20:04:49.645] [T4][ISR] cnt=1086 dropped=0 avg=5us max=32us mqtt_phase=1
+[0227] [20:04:49.961] drv_soc_ioctl ioctl_cmd->cmd=47.
+[0228] [20:04:49.982] drv_soc_ioctl ioctl_cmd->cmd=6.
+[0229] [20:04:49.985] drv_soc_ioctl ioctl_cmd->cmd=5.
+[0230] [20:04:49.987] drv_soc_ioctl ioctl_cmd->cmd=6.
+[0231] [20:04:49.999] drv_soc_ioctl ioctl_cmd->cmd=6.
+[0232] [20:04:50.002] drv_soc_ioctl ioctl_cmd->cmd=5.
+[0233] [20:04:50.005] drv_soc_ioctl ioctl_cmd->cmd=1.
+[0234] [20:04:50.007] drv_soc_ioctl ioctl_cmd->cmd=3.
+[0235] [20:04:50.010] drv_soc_ioctl ioctl_cmd->cmd=1.
+[0236] [20:04:50.010] +NOTICE:CONNECTED
+[0237] [20:04:50.013] drv_soc_ioctl ioctl_cmd->cmd=6.
+[0238] [20:04:50.016] Srv:548:receive event = 2
+[0239] [20:04:50.019] APP|[WIFI_STA_SAMPLE]::Connect succ!.
+[0240] [20:04:50.023] APP|[WIFI_STA_SAMPLE]::DHCP start.
+[0241] [20:04:50.612] [T4][FEAT] frame=8 slot=1 fault=0 mean=499.90 rms=34.06 freq=50.78Hz amp=124.84 hf=0.57 alarm=0 calc=377us dyn_alloc=0
+[0242] [20:04:50.618] [T4][ISR] cnt=2053 dropped=0 avg=4us max=32us mqtt_phase=1
+[0243] [20:04:51.155] APP|[WIFI_STA_SAMPLE]::STA DHCP success.
+[0244] [20:04:51.160] [T4][MQTT] Wi-Fi connected, connecting Huawei IoTDA...
+[0245] [20:04:51.168] [T4][MQTT] connecting uri=ssl://0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 ...
+[0246] [20:04:51.268] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0247] [20:04:51.271] [T4][MQTT] TCP route -> 117.78.5.125
+[0248] [20:04:51.279] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0249] [20:04:51.642] [T4][FEAT] frame=12 slot=1 fault=0 mean=500.43 rms=32.55 freq=50.78Hz amp=112.80 hf=0.89 alarm=0 calc=372us dyn_alloc=0
+[0250] [20:04:51.648] [T4][ISR] cnt=3077 dropped=0 avg=4us max=32us mqtt_phase=2
+[0251] [20:04:52.542] xo update temp:3,diff:0,xo:0x30000
+[0252] [20:04:52.664] ssl handshake complete.
+[0253] [20:04:52.673] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 4 clean: 1 (0)
+[0254] [20:04:52.684] [T4][FEAT] frame=16 slot=1 fault=0 mean=500.38 rms=29.88 freq=50.78Hz amp=94.35 hf=0.79 alarm=0 calc=387us dyn_alloc=0
+[0255] [20:04:52.689] [T4][ISR] cnt=4111 dropped=0 avg=4us max=48us mqtt_phase=2
+[0256] [20:04:52.741] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0257] [20:04:52.747] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 0
+[0258] [20:04:52.758] [T4][MQTT] connect success host=0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com keepalive=30s
+[0259] [20:04:52.764] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0260] [20:04:52.772] [T4][MQTT] pub_feat ok frame=16 mean=500.38 rms=29.88 dom_freq=50.78 hf=0.79 alarm=0 ok_cnt=1
+[0261] [20:04:53.703] [T4][FEAT] frame=20 slot=1 fault=0 mean=499.61 rms=26.88 freq=50.78Hz amp=75.93 hf=0.83 alarm=0 calc=391us dyn_alloc=0
+[0262] [20:04:53.709] [T4][ISR] cnt=5125 dropped=0 avg=4us max=48us mqtt_phase=3
+[0263] [20:04:54.733] [T4][FEAT] frame=24 slot=1 fault=0 mean=499.34 rms=25.55 freq=50.78Hz amp=68.16 hf=0.61 alarm=0 calc=385us dyn_alloc=0
+[0264] [20:04:54.739] [T4][ISR] cnt=6149 dropped=0 avg=4us max=48us mqtt_phase=3
+[0265] [20:04:54.769] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0266] [20:04:54.778] [T4][MQTT] pub_feat ok frame=24 mean=499.34 rms=25.55 dom_freq=50.78 hf=0.61 alarm=0 ok_cnt=2
+[0267] [20:04:54.786] [T4][MEM] used=185664 free=172244 max_free_blk=166920 used_blks=354 free_blks=8 peak=185664 fluc=0.00%
+[0268] [20:04:54.794] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=1964 margin=2132 ratio=47.9% ovf=0 pass70=YES
+[0269] [20:04:54.803] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3268 margin=3388 ratio=49.0% ovf=0 pass70=YES
+[0270] [20:04:55.763] [T4][FEAT] frame=28 slot=1 fault=0 mean=499.85 rms=26.56 freq=50.78Hz amp=74.90 hf=0.53 alarm=0 calc=378us dyn_alloc=0
+[0271] [20:04:55.770] [T4][ISR] cnt=7173 dropped=0 avg=4us max=48us mqtt_phase=3
+[0272] [20:04:56.793] [T4][FEAT] frame=32 slot=1 fault=0 mean=500.19 rms=29.17 freq=50.78Hz amp=90.89 hf=0.67 alarm=0 calc=380us dyn_alloc=0
+[0273] [20:04:56.799] [T4][ISR] cnt=8197 dropped=0 avg=4us max=48us mqtt_phase=3
+[0274] [20:04:56.805] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0275] [20:04:56.814] [T4][MQTT] pub_feat ok frame=32 mean=500.19 rms=29.17 dom_freq=50.78 hf=0.67 alarm=0 ok_cnt=3
+[0276] [20:04:57.824] [T4][FEAT] frame=36 slot=1 fault=0 mean=500.46 rms=31.89 freq=50.78Hz amp=107.93 hf=0.72 alarm=0 calc=379us dyn_alloc=0
+[0277] [20:04:57.830] [T4][ISR] cnt=9221 dropped=0 avg=4us max=48us mqtt_phase=3
+[0278] [20:04:58.810] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0279] [20:04:58.818] [T4][MQTT] pub_feat ok frame=39 mean=499.41 rms=33.40 dom_freq=50.78 hf=0.58 alarm=0 ok_cnt=4
+[0280] [20:04:58.826] [T4][MEM] used=185664 free=172244 max_free_blk=166920 used_blks=354 free_blks=8 peak=185664 fluc=0.00%
+[0281] [20:04:58.835] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=1964 margin=2132 ratio=47.9% ovf=0 pass70=YES
+[0282] [20:04:58.844] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3268 margin=3388 ratio=49.0% ovf=0 pass70=YES
+[0283] [20:04:58.855] [T4][FEAT] frame=40 slot=1 fault=0 mean=499.82 rms=33.56 freq=50.78Hz amp=120.60 hf=1.29 alarm=0 calc=378us dyn_alloc=0
+[0284] [20:04:58.860] [T4][ISR] cnt=10245 dropped=0 avg=4us max=48us mqtt_phase=3
+[0285] [20:04:59.040] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0286] [20:04:59.049] [T4][CHUNK] frame=40 chunk=0/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0287] [20:04:59.400] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0288] [20:04:59.409] [T4][CHUNK] frame=40 chunk=1/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0289] [20:04:59.656] APP|[SYS INFO] mem: used:184096, free:173812; log: drop/all[0/0], at_recv 0.
+[0290] [20:04:59.761] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0291] [20:04:59.770] [T4][CHUNK] frame=40 chunk=2/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0292] [20:04:59.884] [T4][FEAT] frame=44 slot=1 fault=0 mean=499.46 rms=32.67 freq=50.78Hz amp=113.32 hf=0.85 alarm=0 calc=385us dyn_alloc=0
+[0293] [20:04:59.891] [T4][ISR] cnt=11269 dropped=0 avg=4us max=48us mqtt_phase=3
+[0294] [20:05:00.119] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0295] [20:05:00.128] [T4][CHUNK] frame=40 chunk=3/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0296] [20:05:00.480] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0297] [20:05:00.489] [T4][CHUNK] frame=40 chunk=4/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0298] [20:05:00.840] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0299] [20:05:00.849] [T4][CHUNK] frame=40 chunk=5/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0300] [20:05:00.915] [T4][FEAT] frame=48 slot=1 fault=0 mean=500.07 rms=30.08 freq=50.78Hz amp=96.52 hf=0.53 alarm=0 calc=386us dyn_alloc=0
+[0301] [20:05:00.921] [T4][ISR] cnt=12294 dropped=0 avg=4us max=48us mqtt_phase=3
+[0302] [20:05:01.200] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0303] [20:05:01.209] [T4][CHUNK] frame=40 chunk=6/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0304] [20:05:01.561] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0305] [20:05:01.569] [T4][CHUNK] frame=40 chunk=7/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0306] [20:05:01.913] [T4][CHUNK_DONE] frame=40 sent=8/8 total_ok=8 total_fail=0
+[0307] [20:05:01.924] [T4][MEM] used=184096 free=173812 max_free_blk=166920 used_blks=353 free_blks=8 peak=185664 fluc=0.85%
+[0308] [20:05:01.932] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=1964 margin=2132 ratio=47.9% ovf=0 pass70=YES
+[0309] [20:05:01.941] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3268 margin=3388 ratio=49.0% ovf=0 pass70=YES
+[0310] [20:05:01.949] [T4][FEAT] frame=52 slot=1 fault=0 mean=500.36 rms=27.01 freq=50.78Hz amp=76.82 hf=0.74 alarm=0 calc=380us dyn_alloc=0
+[0311] [20:05:01.956] [T4][ISR] cnt=13322 dropped=0 avg=4us max=48us mqtt_phase=3
+[0312] [20:05:02.140] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0313] [20:05:02.148] [T4][MQTT] pub_feat ok frame=52 mean=500.36 rms=27.01 dom_freq=50.78 hf=0.74 alarm=0 ok_cnt=13
+[0314] [20:05:02.975] [T4][FEAT] frame=56 slot=1 fault=0 mean=500.50 rms=25.47 freq=50.78Hz amp=67.66 hf=0.52 alarm=0 calc=378us dyn_alloc=0
+[0315] [20:05:02.982] [T4][ISR] cnt=14341 dropped=0 avg=3us max=48us mqtt_phase=3
+[0316] [20:05:04.005] [T4][FEAT] frame=60 slot=1 fault=0 mean=499.80 rms=26.37 freq=50.78Hz amp=73.08 hf=0.85 alarm=0 calc=372us dyn_alloc=0
+[0317] [20:05:04.012] [T4][ISR] cnt=15365 dropped=0 avg=3us max=48us mqtt_phase=3
+[0318] [20:05:04.150] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0319] [20:05:04.158] [T4][MQTT] pub_feat ok frame=60 mean=499.80 rms=26.37 dom_freq=50.78 hf=0.85 alarm=0 ok_cnt=14
+[0320] [20:05:04.166] [T4][MEM] used=185664 free=172244 max_free_blk=166920 used_blks=354 free_blks=8 peak=185664 fluc=0.85%
+[0321] [20:05:04.175] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=1964 margin=2132 ratio=47.9% ovf=0 pass70=YES
+[0322] [20:05:04.183] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3268 margin=3388 ratio=49.0% ovf=0 pass70=YES
+[0323] [20:05:05.036] [T4][FEAT] frame=64 slot=1 fault=0 mean=499.39 rms=29.00 freq=50.78Hz amp=88.49 hf=0.64 alarm=0 calc=381us dyn_alloc=0
+[0324] [20:05:05.042] [T4][ISR] cnt=16389 dropped=0 avg=3us max=48us mqtt_phase=3
+[0325] [20:05:06.066] [T4][FEAT] frame=68 slot=1 fault=0 mean=499.88 rms=32.26 freq=50.78Hz amp=111.84 hf=0.60 alarm=0 calc=383us dyn_alloc=0
+[0326] [20:05:06.073] [T4][ISR] cnt=17413 dropped=0 avg=3us max=48us mqtt_phase=3
+[0327] [20:05:06.180] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0328] [20:05:06.188] [T4][MQTT] pub_feat ok frame=68 mean=499.88 rms=32.26 dom_freq=50.78 hf=0.60 alarm=0 ok_cnt=15
+[0329] [20:05:07.096] [T4][FEAT] frame=72 slot=1 fault=0 mean=500.77 rms=33.60 freq=50.78Hz amp=120.61 hf=0.85 alarm=0 calc=379us dyn_alloc=0
+[0330] [20:05:07.103] [T4][ISR] cnt=18437 dropped=0 avg=3us max=48us mqtt_phase=3
+[0331] [20:05:08.127] [T4][FEAT] frame=76 slot=1 fault=0 mean=500.57 rms=32.52 freq=50.78Hz amp=113.15 hf=0.72 alarm=0 calc=375us dyn_alloc=0
+[0332] [20:05:08.133] [T4][ISR] cnt=19461 dropped=0 avg=3us max=48us mqtt_phase=3
+[0333] [20:05:08.191] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0334] [20:05:08.199] [T4][MQTT] pub_feat ok frame=76 mean=500.57 rms=32.52 dom_freq=50.78 hf=0.72 alarm=0 ok_cnt=16
+[0335] [20:05:08.207] [T4][MEM] used=185664 free=172244 max_free_blk=166920 used_blks=354 free_blks=8 peak=185664 fluc=0.85%
+[0336] [20:05:08.215] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=1964 margin=2132 ratio=47.9% ovf=0 pass70=YES
+[0337] [20:05:08.224] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3268 margin=3388 ratio=49.0% ovf=0 pass70=YES
+[0338] [20:05:08.820] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0339] [20:05:08.829] [T4][CHUNK] frame=78 chunk=0/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0340] [20:05:09.157] [T4][FEAT] frame=80 slot=1 fault=0 mean=499.66 rms=30.01 freq=50.78Hz amp=95.26 hf=1.02 alarm=0 calc=384us dyn_alloc=0
+[0341] [20:05:09.164] [T4][ISR] cnt=20485 dropped=0 avg=3us max=48us mqtt_phase=3
+[0342] [20:05:09.180] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0343] [20:05:09.189] [T4][CHUNK] frame=78 chunk=1/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0344] [20:05:09.540] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0345] [20:05:09.549] [T4][CHUNK] frame=78 chunk=2/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0346] [20:05:09.657] APP|[SYS INFO] mem: used:184096, free:173812; log: drop/all[0/0], at_recv 0.
+[0347] [20:05:09.901] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0348] [20:05:09.910] [T4][CHUNK] frame=78 chunk=3/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0349] [20:05:10.187] [T4][FEAT] frame=84 slot=1 fault=0 mean=499.82 rms=26.90 freq=50.78Hz amp=75.45 hf=0.71 alarm=0 calc=380us dyn_alloc=0
+[0350] [20:05:10.194] [T4][ISR] cnt=21509 dropped=0 avg=3us max=48us mqtt_phase=3
+[0351] [20:05:10.261] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0352] [20:05:10.270] [T4][CHUNK] frame=78 chunk=4/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0353] [20:05:10.620] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0354] [20:05:10.629] [T4][CHUNK] frame=78 chunk=5/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0355] [20:05:10.981] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0356] [20:05:10.989] [T4][CHUNK] frame=78 chunk=6/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0357] [20:05:11.218] [T4][FEAT] frame=88 slot=1 fault=0 mean=499.94 rms=25.65 freq=50.78Hz amp=69.62 hf=0.51 alarm=0 calc=388us dyn_alloc=0
+[0358] [20:05:11.224] [T4][ISR] cnt=22533 dropped=0 avg=3us max=48us mqtt_phase=3
+[0359] [20:05:11.341] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0360] [20:05:11.350] [T4][CHUNK] frame=78 chunk=7/8 ok len=274 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0361] [20:05:11.693] [T4][CHUNK_DONE] frame=78 sent=8/8 total_ok=16 total_fail=0
+[0362] [20:05:11.705] [T4][MEM] used=184096 free=173812 max_free_blk=166920 used_blks=353 free_blks=8 peak=185664 fluc=0.85%
+[0363] [20:05:11.713] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=1964 margin=2132 ratio=47.9% ovf=0 pass70=YES
+[0364] [20:05:11.721] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3268 margin=3388 ratio=49.0% ovf=0 pass70=YES
+[0365] [20:05:11.920] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0366] [20:05:11.928] [T4][MQTT] pub_feat ok frame=90 mean=499.75 rms=25.67 dom_freq=50.78 hf=1.03 alarm=0 ok_cnt=25
+[0367] [20:05:12.248] [T4][FEAT] frame=92 slot=1 fault=0 mean=500.32 rms=26.57 freq=50.78Hz amp=73.92 hf=0.66 alarm=0 calc=385us dyn_alloc=0
+[0368] [20:05:12.254] [T4][ISR] cnt=23557 dropped=0 avg=3us max=48us mqtt_phase=3
+[0369] [20:05:13.278] [T4][FEAT] frame=96 slot=1 fault=0 mean=500.57 rms=28.92 freq=50.78Hz amp=88.19 hf=0.72 alarm=0 calc=375us dyn_alloc=0
+[0370] [20:05:13.285] [T4][ISR] cnt=24581 dropped=0 avg=3us max=48us mqtt_phase=3
+[0371] [20:05:13.930] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0372] [20:05:13.938] [T4][MQTT] pub_feat ok frame=98 mean=500.04 rms=31.10 dom_freq=50.78 hf=0.61 alarm=0 ok_cnt=26
+[0373] [20:05:13.947] [T4][MEM] used=185664 free=172244 max_free_blk=166920 used_blks=354 free_blks=8 peak=185664 fluc=0.85%
+[0374] [20:05:13.955] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=1964 margin=2132 ratio=47.9% ovf=0 pass70=YES
+[0375] [20:05:13.964] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3268 margin=3388 ratio=49.0% ovf=0 pass70=YES
+[0376] [20:05:14.308] [T4][FEAT] frame=100 slot=1 fault=0 mean=499.23 rms=32.06 freq=50.78Hz amp=108.71 hf=1.29 alarm=0 calc=379us dyn_alloc=0
+[0377] [20:05:14.315] [T4][ISR] cnt=25605 dropped=0 avg=3us max=48us mqtt_phase=3
+[0378] [20:05:15.339] [T4][FEAT] frame=104 slot=1 fault=0 mean=499.39 rms=33.55 freq=50.78Hz amp=119.52 hf=0.62 alarm=0 calc=375us dyn_alloc=0
+[0379] [20:05:15.345] [T4][ISR] cnt=26629 dropped=0 avg=3us max=48us mqtt_phase=3
+[0380] [20:05:15.961] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0381] [20:05:15.969] [T4][MQTT] pub_feat ok frame=106 mean=500.80 rms=33.19 dom_freq=50.78 hf=0.74 alarm=0 ok_cnt=27
+[0382] [20:05:16.369] [T4][FEAT] frame=108 slot=1 fault=0 mean=499.98 rms=33.13 freq=50.78Hz amp=117.75 hf=0.65 alarm=0 calc=380us dyn_alloc=0
+[0383] [20:05:16.376] [T4][ISR] cnt=27653 dropped=0 avg=3us max=48us mqtt_phase=3
+[0384] [20:05:17.399] [T4][FEAT] frame=112 slot=1 fault=0 mean=500.40 rms=30.04 freq=50.78Hz amp=96.06 hf=0.72 alarm=0 calc=377us dyn_alloc=0
+[0385] [20:05:17.406] [T4][ISR] cnt=28677 dropped=0 avg=3us max=48us mqtt_phase=3
+[0386] [20:05:17.981] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0387] [20:05:17.989] [T4][MQTT] pub_feat ok frame=114 mean=499.52 rms=28.31 dom_freq=50.78 hf=0.67 alarm=0 ok_cnt=28
+[0388] [20:05:17.997] [T4][MEM] used=185664 free=172244 max_free_blk=166920 used_blks=354 free_blks=8 peak=185664 fluc=0.85%
+[0389] [20:05:18.006] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=1964 margin=2132 ratio=47.9% ovf=0 pass70=YES
+[0390] [20:05:18.014] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3268 margin=3388 ratio=49.0% ovf=0 pass70=YES
+[0391] [20:05:18.429] [T4][FEAT] frame=116 slot=1 fault=0 mean=500.56 rms=26.65 freq=50.78Hz amp=74.86 hf=0.50 alarm=0 calc=382us dyn_alloc=0
+[0392] [20:05:18.436] [T4][ISR] cnt=29701 dropped=0 avg=3us max=48us mqtt_phase=3
+[0393] [20:05:19.012] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0394] [20:05:19.020] [T4][CHUNK] frame=118 chunk=0/8 ok len=275 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0395] [20:05:19.371] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0396] [20:05:19.380] [T4][CHUNK] frame=118 chunk=1/8 ok len=275 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0397] [20:05:19.460] [T4][FEAT] frame=120 slot=1 fault=0 mean=499.68 rms=25.49 freq=50.78Hz amp=67.41 hf=0.88 alarm=0 calc=505us dyn_alloc=0
+[0398] [20:05:19.466] [T4][ISR] cnt=30725 dropped=0 avg=3us max=48us mqtt_phase=3
+[0399] [20:05:19.657] APP|[SYS INFO] mem: used:184096, free:173812; log: drop/all[0/0], at_recv 0.
+[0400] [20:05:19.731] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0401] [20:05:19.740] [T4][CHUNK] frame=118 chunk=2/8 ok len=275 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0402] [20:05:20.091] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0403] [20:05:20.100] [T4][CHUNK] frame=118 chunk=3/8 ok len=275 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0404] [20:05:20.451] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0405] [20:05:20.460] [T4][CHUNK] frame=118 chunk=4/8 ok len=275 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0406] [20:05:20.490] [T4][FEAT] frame=124 slot=1 fault=0 mean=499.68 rms=26.24 freq=50.78Hz amp=72.27 hf=0.64 alarm=0 calc=384us dyn_alloc=0
+[0407] [20:05:20.497] [T4][ISR] cnt=31749 dropped=0 avg=3us max=48us mqtt_phase=3
+[0408] [20:05:20.811] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0409] [20:05:20.820] [T4][CHUNK] frame=118 chunk=5/8 ok len=275 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0410] [20:05:21.171] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0411] [20:05:21.180] [T4][CHUNK] frame=118 chunk=6/8 ok len=275 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0412] [20:05:21.520] [T4][FEAT] frame=128 slot=1 fault=0 mean=499.80 rms=29.37 freq=50.78Hz amp=92.23 hf=0.60 alarm=0 calc=381us dyn_alloc=0
+[0413] [20:05:21.526] [T4][ISR] cnt=32773 dropped=0 avg=3us max=48us mqtt_phase=3
+[0414] [20:05:21.531] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0415] [20:05:21.542] [T4][CHUNK] frame=118 chunk=7/8 ok len=275 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0416] [20:05:21.884] [T4][CHUNK_DONE] frame=118 sent=8/8 total_ok=24 total_fail=0
+[0417] [20:05:21.895] [T4][MEM] used=184096 free=173812 max_free_blk=166920 used_blks=353 free_blks=8 peak=185664 fluc=0.85%
+[0418] [20:05:21.904] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=1964 margin=2132 ratio=47.9% ovf=0 pass70=YES
+[0419] [20:05:21.912] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3268 margin=3388 ratio=49.0% ovf=0 pass70=YES
+[0420] [20:05:22.111] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0421] [20:05:22.119] [T4][MQTT] pub_feat ok frame=130 mean=499.75 rms=30.84 dom_freq=50.78 hf=1.12 alarm=0 ok_cnt=37
+[0422] [20:05:22.551] [T4][FEAT] frame=132 slot=1 fault=0 mean=500.29 rms=32.09 freq=50.78Hz amp=110.07 hf=0.77 alarm=0 calc=382us dyn_alloc=0
+[0423] [20:05:22.557] [T4][ISR] cnt=33797 dropped=0 avg=3us max=48us mqtt_phase=3
+[0424] [20:05:22.739] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PINGREQ (0)
+[0425] [20:05:22.805] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- PINGRESP
+[0426] [20:05:23.581] [T4][FEAT] frame=136 slot=1 fault=0 mean=500.55 rms=33.36 freq=50.78Hz amp=117.99 hf=0.85 alarm=0 calc=377us dyn_alloc=0
+[0427] [20:05:23.588] [T4][ISR] cnt=34821 dropped=0 avg=3us max=48us mqtt_phase=3
+[0428] [20:05:24.121] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0429] [20:05:24.129] [T4][MQTT] pub_feat ok frame=138 mean=499.91 rms=33.62 dom_freq=50.78 hf=0.60 alarm=0 ok_cnt=38
+[0430] [20:05:24.137] [T4][MEM] used=186052 free=171856 max_free_blk=166920 used_blks=355 free_blks=8 peak=186052 fluc=1.06%
+[0431] [20:05:24.146] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=1964 margin=2132 ratio=47.9% ovf=0 pass70=YES
+[0432] [20:05:24.155] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3268 margin=3388 ratio=49.0% ovf=0 pass70=YES
+[0433] [20:05:24.611] [T4][FEAT] frame=140 slot=1 fault=0 mean=499.64 rms=32.85 freq=50.78Hz amp=114.30 hf=1.25 alarm=0 calc=379us dyn_alloc=0
+[0434] [20:05:24.618] [T4][ISR] cnt=35845 dropped=0 avg=3us max=48us mqtt_phase=3
+[0435] [20:05:25.641] [T4][FEAT] frame=144 slot=1 fault=0 mean=499.48 rms=30.06 freq=50.78Hz amp=95.48 hf=0.61 alarm=0 calc=371us dyn_alloc=0
+[0436] [20:05:25.648] [T4][ISR] cnt=36869 dropped=0 avg=3us max=48us mqtt_phase=3
+[SEND] [20:05:25.949] >>> AT+T4STAT
+[0437] [20:05:25.954] AT+T4STAT
+[0438] [20:05:25.962] [T4][STAT] stage=OPT_4_FINAL_ALL_OPTIMIZED fault_wave=0 mqtt_phase=3 pub_ok=38 pub_fail=0 disc=0
+[0439] [20:05:25.968] [T4][ISR] cnt=37187 dropped=0 avg=3us max=48us mqtt_phase=3
+[0440] [20:05:25.976] [T4][MEM] used=184592 free=173316 max_free_blk=166920 used_blks=357 free_blks=9 peak=186052 fluc=1.06%
+[0441] [20:05:25.984] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=1964 margin=2132 ratio=47.9% ovf=0 pass70=YES
+[0442] [20:05:25.994] [T4][STACK] task=t4_mqtt size=6656 curr=528 peak=3268 margin=3388 ratio=49.0% ovf=0 pass70=YES
+[0443] [20:05:25.994] OK
+[0444] [20:05:26.151] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0445] [20:05:26.159] [T4][MQTT] pub_feat ok frame=145 mean=499.56 rms=29.30 dom_freq=50.78 hf=1.09 alarm=0 ok_cnt=39
+[0446] [20:05:26.672] [T4][FEAT] frame=148 slot=1 fault=0 mean=499.94 rms=27.21 freq=50.78Hz amp=78.72 hf=0.60 alarm=0 calc=381us dyn_alloc=0
+[0447] [20:05:26.678] [T4][ISR] cnt=37893 dropped=0 avg=3us max=48us mqtt_phase=3
+[0448] [20:05:27.702] [T4][FEAT] frame=152 slot=1 fault=0 mean=500.33 rms=25.42 freq=50.78Hz amp=68.26 hf=0.73 alarm=0 calc=374us dyn_alloc=0
+[0449] [20:05:27.708] [T4][ISR] cnt=38917 dropped=0 avg=3us max=48us mqtt_phase=3
+[0450] [20:05:28.161] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0451] [20:05:28.169] [T4][MQTT] pub_feat ok frame=153 mean=500.02 rms=25.66 dom_freq=50.78 hf=0.55 alarm=0 ok_cnt=40
+[0452] [20:05:28.177] [T4][MEM] used=186052 free=171856 max_free_blk=166920 used_blks=355 free_blks=8 peak=186052 fluc=1.06%
+[0453] [20:05:28.186] [T4][STACK] task=t4_ctrl size=4096 curr=624 peak=1964 margin=2132 ratio=47.9% ovf=0 pass70=YES
+[0454] [20:05:28.195] [T4][STACK] task=t4_mqtt size=6656 curr=432 peak=3268 margin=3388 ratio=49.0% ovf=0 pass70=YES
+[0455] [20:05:28.732] [T4][FEAT] frame=156 slot=1 fault=0 mean=500.63 rms=26.26 freq=50.78Hz amp=72.17 hf=0.60 alarm=0 calc=383us dyn_alloc=0
+[0456] [20:05:28.739] [T4][ISR] cnt=39941 dropped=0 avg=3us max=48us mqtt_phase=3
+[0457] [20:05:29.392] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0458] [20:05:29.401] [T4][CHUNK] frame=158 chunk=0/8 ok len=275 mem_before=184484 mem_after=186052 delta=1568 tx_buf=0xa2b444
+[0459] [20:05:29.658] APP|[SYS INFO] mem: used:184484, free:173424; log: drop/all[0/0], at_recv 11.
+[0460] [20:05:29.751] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0461] [20:05:29.759] [T4][CHUNK] frame=158 chunk=1/8 ok len=275 mem_before=184484 mem_after=186052 delta=1568 tx_buf=0xa2b444
+[0462] [20:05:29.771] [T4][FEAT] frame=160 slot=1 fault=0 mean=499.94 rms=29.24 freq=50.78Hz amp=89.30 hf=0.97 alarm=0 calc=384us dyn_alloc=0
+[0463] [20:05:29.776] [T4][ISR] cnt=40972 dropped=0 avg=3us max=48us mqtt_phase=3
+[0464] [20:05:30.121] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0465] [20:05:30.130] [T4][CHUNK] frame=158 chunk=2/8 ok len=275 mem_before=184484 mem_after=186052 delta=1568 tx_buf=0xa2b444
+[0466] [20:05:30.482] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0467] [20:05:30.491] [T4][CHUNK] frame=158 chunk=3/8 ok len=275 mem_before=184484 mem_after=186052 delta=1568 tx_buf=0xa2b444
+[0468] [20:05:30.793] [T4][FEAT] frame=164 slot=1 fault=0 mean=499.36 rms=31.94 freq=50.78Hz amp=108.88 hf=0.67 alarm=0 calc=389us dyn_alloc=0
+[0469] [20:05:30.800] [T4][ISR] cnt=41989 dropped=0 avg=3us max=48us mqtt_phase=3
+[0470] [20:05:30.841] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0471] [20:05:30.850] [T4][CHUNK] frame=158 chunk=4/8 ok len=275 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0472] [20:05:31.201] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0473] [20:05:31.210] [T4][CHUNK] frame=158 chunk=5/8 ok len=275 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0474] [20:05:31.561] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0475] [20:05:31.570] [T4][CHUNK] frame=158 chunk=6/8 ok len=275 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+[0476] [20:05:31.823] [T4][FEAT] frame=168 slot=1 fault=0 mean=499.70 rms=33.77 freq=50.78Hz amp=123.01 hf=0.69 alarm=0 calc=383us dyn_alloc=0
+[0477] [20:05:31.830] [T4][ISR] cnt=43013 dropped=0 avg=3us max=48us mqtt_phase=3
+[0478] [20:05:31.922] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> PUBLISH rc: 0
+[0479] [20:05:31.930] [T4][CHUNK] frame=158 chunk=7/8 ok len=275 mem_before=184096 mem_after=185664 delta=1568 tx_buf=0xa2b444
+# Capture ended: 2026-12-20T20:05:31.981149 lines=479 elapsed=72.04s

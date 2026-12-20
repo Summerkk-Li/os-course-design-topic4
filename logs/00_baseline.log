@@ -1,0 +1,290 @@
+# Capture started: 2026-12-20T19:48:33.877832 port=/dev/ttyUSB0 baud=115200 duration=26.0s
+[0001] [19:48:34.214] ssl handshake complete.
+[0002] [19:48:34.222] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 3 clean: 1 (0)
+[0003] [19:48:34.303] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0004] [19:48:34.331] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0005] [19:48:34.334] Socket error (14) in shutdown for socket 0
+[0006] [19:48:34.336] Removed socket 0
+[0007] [19:48:34.337] Conn_count is 0
+[0008] [19:48:34.342] APP|[SYS INFO] mem: used:150280, free:208876; log: drop/all[0/0], at_recv 0.
+[0009] [19:48:34.345] sleeping
+[0010] [19:48:34.435] [T4][MQTT] connect fail rc=2
+[0011] [19:48:34.443] Removed client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 from bstate->clients, socket -1
+[0012] [19:48:34.448] [T4][MQTT] retry connect in 3s...
+[0013] [19:48:34.560] [T4][FEAT] frame=44 fault=0 mean=499.46 rms=32.67 freq=50.78Hz amp=113.32 hf=0.85 alarm=0 calc=382us
+[0014] [19:48:34.565] [T4][ISR] cnt=11268 dropped=0 avg=4us max=50us mqtt_phase=2
+[0015] [19:48:35.590] [T4][FEAT] frame=48 fault=0 mean=500.07 rms=30.08 freq=50.78Hz amp=96.52 hf=0.53 alarm=0 calc=375us
+[0016] [19:48:35.595] [T4][ISR] cnt=12291 dropped=0 avg=4us max=50us mqtt_phase=2
+[SEND] [19:48:35.896] >>> AT+T4STAT
+[0017] [19:48:35.901] AT+T4STAT
+[0018] [19:48:35.909] [T4][STAT] stage=FAULT_5_STACK_OVERFLOW fault_wave=0 mqtt_phase=2 pub_ok=0 pub_fail=0 disc=0
+[0019] [19:48:35.915] [T4][ISR] cnt=12609 dropped=0 avg=4us max=50us mqtt_phase=2
+[0020] [19:48:35.923] [T4][MEM] used=144916 free=214240 max_free_blk=168748 used_blks=288 free_blks=13 peak=144916 fluc=0.00%
+[0021] [19:48:35.928] [T4][STACK] task=t4_ctrl size=8192 curr=608 peak=2228 ratio=27.1% ovf=0
+[0022] [19:48:35.936] [T4][STACK] task=t4_mqtt size=12288 curr=528 peak=3588 ratio=29.1% ovf=0
+[0023] [19:48:35.937] OK
+[0024] [19:48:36.620] [T4][FEAT] frame=52 fault=0 mean=500.36 rms=27.01 freq=50.78Hz amp=76.82 hf=0.74 alarm=0 calc=436us
+[0025] [19:48:36.625] [T4][ISR] cnt=13315 dropped=0 avg=4us max=50us mqtt_phase=2
+[0026] [19:48:37.443] [T4][MQTT] connecting uri=ssl://0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 ...
+[0027] [19:48:37.543] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0028] [19:48:37.546] [T4][MQTT] TCP route -> 117.78.5.125
+[0029] [19:48:37.554] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0030] [19:48:37.652] [T4][FEAT] frame=56 fault=0 mean=500.50 rms=25.47 freq=50.78Hz amp=67.66 hf=0.52 alarm=0 calc=384us
+[0031] [19:48:37.655] [T4][ISR] cnt=14339 dropped=0 avg=4us max=50us mqtt_phase=2
+[0032] [19:48:37.978] ssl handshake complete.
+[0033] [19:48:37.986] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 4 clean: 1 (0)
+[0034] [19:48:38.062] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0035] [19:48:38.065] [SSLSocket_getch,528]rc = -30848
+[0036] [19:48:38.074] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0037] [19:48:38.100] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0038] [19:48:38.103] Socket error (14) in shutdown for socket 0
+[0039] [19:48:38.105] Removed socket 0
+[0040] [19:48:38.153] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0041] [19:48:38.156] [T4][MQTT] TCP route -> 117.78.5.125
+[0042] [19:48:38.164] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0043] [19:48:38.563] ssl handshake complete.
+[0044] [19:48:38.571] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 3 clean: 1 (0)
+[0045] [19:48:38.644] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0046] [19:48:38.671] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0047] [19:48:38.673] Socket error (14) in shutdown for socket 0
+[0048] [19:48:38.676] Removed socket 0
+[0049] [19:48:38.676] Conn_count is 0
+[0050] [19:48:38.684] [T4][FEAT] frame=60 fault=0 mean=499.80 rms=26.37 freq=50.78Hz amp=73.08 hf=0.85 alarm=0 calc=381us
+[0051] [19:48:38.692] [T4][ISR] cnt=15368 dropped=0 avg=4us max=50us mqtt_phase=2
+[0052] [19:48:38.692] sleeping
+[0053] [19:48:38.785] [T4][MQTT] connect fail rc=2
+[0054] [19:48:38.793] Removed client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 from bstate->clients, socket -1
+[0055] [19:48:38.804] [T4][MQTT] connecting uri=ssl://0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 ...
+[0056] [19:48:38.903] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0057] [19:48:38.910] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0058] [19:48:39.269] ssl handshake complete.
+[0059] [19:48:39.278] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 4 clean: 1 (0)
+[0060] [19:48:39.354] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0061] [19:48:39.357] [SSLSocket_getch,528]rc = -30848
+[0062] [19:48:39.366] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0063] [19:48:39.391] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0064] [19:48:39.393] Socket error (14) in shutdown for socket 0
+[0065] [19:48:39.396] Removed socket 0
+[0066] [19:48:39.443] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0067] [19:48:39.451] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0068] [19:48:39.712] [T4][FEAT] frame=64 fault=0 mean=499.39 rms=29.00 freq=50.78Hz amp=88.49 hf=0.64 alarm=0 calc=385us
+[0069] [19:48:39.717] [T4][ISR] cnt=16387 dropped=0 avg=4us max=50us mqtt_phase=2
+[0070] [19:48:39.869] ssl handshake complete.
+[0071] [19:48:39.878] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 3 clean: 1 (0)
+[0072] [19:48:39.969] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0073] [19:48:39.991] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0074] [19:48:39.994] Socket error (14) in shutdown for socket 0
+[0075] [19:48:39.998] Removed socket 0
+[0076] [19:48:39.999] Conn_count is 0
+[0077] [19:48:39.999] sleeping
+[0078] [19:48:40.085] [T4][MQTT] connect fail rc=2
+[0079] [19:48:40.093] Removed client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 from bstate->clients, socket -1
+[0080] [19:48:40.098] [T4][MQTT] retry connect in 3s...
+[0081] [19:48:40.742] [T4][FEAT] frame=68 fault=0 mean=499.88 rms=32.26 freq=50.78Hz amp=111.84 hf=0.60 alarm=0 calc=376us
+[0082] [19:48:40.747] [T4][ISR] cnt=17411 dropped=0 avg=4us max=50us mqtt_phase=2
+[0083] [19:48:41.772] [T4][FEAT] frame=72 fault=0 mean=500.77 rms=33.60 freq=50.78Hz amp=120.61 hf=0.85 alarm=0 calc=373us
+[0084] [19:48:41.777] [T4][ISR] cnt=18435 dropped=0 avg=4us max=50us mqtt_phase=2
+[0085] [19:48:42.802] [T4][FEAT] frame=76 fault=0 mean=500.57 rms=32.52 freq=50.78Hz amp=113.15 hf=0.72 alarm=0 calc=372us
+[0086] [19:48:42.807] [T4][ISR] cnt=19459 dropped=0 avg=4us max=50us mqtt_phase=2
+[0087] [19:48:43.093] [T4][MQTT] connecting uri=ssl://0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 ...
+[0088] [19:48:43.193] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0089] [19:48:43.196] [T4][MQTT] TCP route -> 117.78.5.125
+[0090] [19:48:43.204] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0091] [19:48:43.610] ssl handshake complete.
+[0092] [19:48:43.619] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 4 clean: 1 (0)
+[0093] [19:48:43.697] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0094] [19:48:43.700] [SSLSocket_getch,528]rc = -30848
+[0095] [19:48:43.709] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0096] [19:48:43.731] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0097] [19:48:43.733] Socket error (14) in shutdown for socket 0
+[0098] [19:48:43.736] Removed socket 0
+[0099] [19:48:43.783] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0100] [19:48:43.786] [T4][MQTT] TCP route -> 117.78.5.125
+[0101] [19:48:43.794] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0102] [19:48:43.833] [T4][FEAT] frame=80 fault=0 mean=499.66 rms=30.01 freq=50.78Hz amp=95.26 hf=1.02 alarm=0 calc=382us
+[0103] [19:48:43.838] [T4][ISR] cnt=20483 dropped=0 avg=4us max=50us mqtt_phase=2
+[SEND] [19:48:43.888] >>> AT+T4FAULT
+[0104] [19:48:43.893] AT+T4FAULT
+[0105] [19:48:43.896] [T4][CTRL] fault_wave toggled -> 1
+[0106] [19:48:43.896] OK
+[0107] [19:48:44.139] ssl handshake complete.
+[0108] [19:48:44.148] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 3 clean: 1 (0)
+[0109] [19:48:44.229] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0110] [19:48:44.251] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0111] [19:48:44.253] Socket error (14) in shutdown for socket 0
+[0112] [19:48:44.258] Removed socket 0
+[0113] [19:48:44.258] Conn_count is 0
+[0114] [19:48:44.258] sleeping
+[0115] [19:48:44.341] APP|[SYS INFO] mem: used:146156, free:213000; log: drop/all[0/0], at_recv 23.
+[0116] [19:48:44.345] [T4][MQTT] connect fail rc=2
+[0117] [19:48:44.353] Removed client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 from bstate->clients, socket -1
+[0118] [19:48:44.364] [T4][MQTT] connecting uri=ssl://0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 ...
+[0119] [19:48:44.463] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0120] [19:48:44.471] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0121] [19:48:44.864] [T4][FEAT] frame=84 fault=1 mean=499.30 rms=90.84 freq=250.00Hz amp=568.30 hf=35687.62 alarm=1 calc=381us
+[0122] [19:48:44.869] [T4][ISR] cnt=21508 dropped=0 avg=4us max=50us mqtt_phase=2
+[0123] [19:48:44.892] ssl handshake complete.
+[0124] [19:48:44.901] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 4 clean: 1 (0)
+[0125] [19:48:44.981] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0126] [19:48:44.984] [SSLSocket_getch,528]rc = -30848
+[0127] [19:48:44.993] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0128] [19:48:45.021] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0129] [19:48:45.024] Socket error (14) in shutdown for socket 0
+[0130] [19:48:45.026] Removed socket 0
+[0131] [19:48:45.074] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0132] [19:48:45.081] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0133] [19:48:45.439] ssl handshake complete.
+[0134] [19:48:45.448] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 3 clean: 1 (0)
+[0135] [19:48:45.535] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0136] [19:48:45.561] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0137] [19:48:45.563] Socket error (14) in shutdown for socket 0
+[0138] [19:48:45.568] Removed socket 0
+[0139] [19:48:45.568] Conn_count is 0
+[0140] [19:48:45.568] sleeping
+[0141] [19:48:45.656] [T4][MQTT] connect fail rc=2
+[0142] [19:48:45.664] Removed client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 from bstate->clients, socket -1
+[0143] [19:48:45.669] [T4][MQTT] retry connect in 3s...
+[0144] [19:48:45.894] [T4][FEAT] frame=88 fault=1 mean=499.98 rms=90.18 freq=250.00Hz amp=564.11 hf=35234.01 alarm=1 calc=380us
+[0145] [19:48:45.899] [T4][ISR] cnt=22532 dropped=0 avg=4us max=50us mqtt_phase=2
+[0146] [19:48:46.924] [T4][FEAT] frame=92 fault=1 mean=500.63 rms=90.89 freq=250.00Hz amp=569.31 hf=35843.43 alarm=1 calc=376us
+[0147] [19:48:46.929] [T4][ISR] cnt=23556 dropped=0 avg=4us max=50us mqtt_phase=2
+[0148] [19:48:47.955] [T4][FEAT] frame=96 fault=1 mean=500.92 rms=92.01 freq=250.00Hz amp=568.46 hf=35656.35 alarm=1 calc=372us
+[0149] [19:48:47.960] [T4][ISR] cnt=24580 dropped=0 avg=4us max=50us mqtt_phase=2
+[0150] [19:48:48.663] [T4][MQTT] connecting uri=ssl://0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 ...
+[0151] [19:48:48.763] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0152] [19:48:48.766] [T4][MQTT] TCP route -> 117.78.5.125
+[0153] [19:48:48.774] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0154] [19:48:48.985] [T4][FEAT] frame=100 fault=1 mean=498.97 rms=94.14 freq=250.00Hz amp=570.69 hf=36097.93 alarm=1 calc=383us
+[0155] [19:48:48.990] [T4][ISR] cnt=25604 dropped=0 avg=4us max=50us mqtt_phase=2
+[0156] [19:48:49.116] ssl handshake complete.
+[0157] [19:48:49.125] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 4 clean: 1 (0)
+[0158] [19:48:49.213] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0159] [19:48:49.216] [SSLSocket_getch,528]rc = -30848
+[0160] [19:48:49.225] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0161] [19:48:49.251] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0162] [19:48:49.254] Socket error (14) in shutdown for socket 0
+[0163] [19:48:49.256] Removed socket 0
+[0164] [19:48:49.304] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0165] [19:48:49.306] [T4][MQTT] TCP route -> 117.78.5.125
+[0166] [19:48:49.314] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0167] [19:48:49.666] ssl handshake complete.
+[0168] [19:48:49.676] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 3 clean: 1 (0)
+[0169] [19:48:49.759] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0170] [19:48:49.781] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0171] [19:48:49.784] Socket error (14) in shutdown for socket 0
+[0172] [19:48:49.788] Removed socket 0
+[0173] [19:48:49.788] Conn_count is 0
+[0174] [19:48:49.788] sleeping
+[0175] [19:48:49.875] [T4][MQTT] connect fail rc=2
+[0176] [19:48:49.883] Removed client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 from bstate->clients, socket -1
+[0177] [19:48:49.894] [T4][MQTT] connecting uri=ssl://0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 ...
+[0178] [19:48:49.994] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0179] [19:48:50.001] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0180] [19:48:50.015] [T4][FEAT] frame=104 fault=1 mean=498.96 rms=94.56 freq=250.00Hz amp=565.40 hf=35379.29 alarm=1 calc=383us
+[0181] [19:48:50.021] [T4][ISR] cnt=26628 dropped=0 avg=4us max=50us mqtt_phase=2
+[0182] [19:48:50.345] ssl handshake complete.
+[0183] [19:48:50.354] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 4 clean: 1 (0)
+[0184] [19:48:50.439] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0185] [19:48:50.441] [SSLSocket_getch,528]rc = -30848
+[0186] [19:48:50.451] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0187] [19:48:50.481] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0188] [19:48:50.484] Socket error (14) in shutdown for socket 0
+[0189] [19:48:50.486] Removed socket 0
+[0190] [19:48:50.534] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0191] [19:48:50.541] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0192] [19:48:50.872] ssl handshake complete.
+[0193] [19:48:50.880] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 3 clean: 1 (0)
+[0194] [19:48:50.958] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0195] [19:48:50.981] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0196] [19:48:50.984] Socket error (14) in shutdown for socket 0
+[0197] [19:48:50.988] Removed socket 0
+[0198] [19:48:50.988] Conn_count is 0
+[0199] [19:48:50.988] sleeping
+[0200] [19:48:51.046] [T4][FEAT] frame=108 fault=1 mean=499.88 rms=94.41 freq=250.00Hz amp=568.57 hf=35622.57 alarm=1 calc=384us
+[0201] [19:48:51.051] [T4][ISR] cnt=27652 dropped=0 avg=4us max=50us mqtt_phase=2
+[0202] [19:48:51.075] [T4][MQTT] connect fail rc=2
+[0203] [19:48:51.083] Removed client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 from bstate->clients, socket -1
+[0204] [19:48:51.088] [T4][MQTT] retry connect in 3s...
+[SEND] [19:48:51.891] >>> AT+T4FAULT
+[0205] [19:48:51.896] AT+T4FAULT
+[0206] [19:48:51.899] [T4][CTRL] fault_wave toggled -> 0
+[0207] [19:48:51.900] OK
+[0208] [19:48:52.076] [T4][FEAT] frame=112 fault=0 mean=500.54 rms=59.93 freq=50.78Hz amp=146.15 hf=1272.32 alarm=1 calc=374us
+[0209] [19:48:52.081] [T4][ISR] cnt=28676 dropped=0 avg=4us max=50us mqtt_phase=2
+[0210] [19:48:53.106] [T4][FEAT] frame=116 fault=0 mean=500.56 rms=26.65 freq=50.78Hz amp=74.86 hf=0.50 alarm=0 calc=372us
+[0211] [19:48:53.111] [T4][ISR] cnt=29699 dropped=0 avg=4us max=50us mqtt_phase=2
+[0212] [19:48:54.083] [T4][MQTT] connecting uri=ssl://0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 ...
+[0213] [19:48:54.137] [T4][FEAT] frame=120 fault=0 mean=499.68 rms=25.49 freq=50.78Hz amp=67.41 hf=0.88 alarm=0 calc=381us
+[0214] [19:48:54.142] [T4][ISR] cnt=30723 dropped=0 avg=4us max=50us mqtt_phase=2
+[0215] [19:48:54.184] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0216] [19:48:54.187] [T4][MQTT] TCP route -> 117.78.5.125
+[0217] [19:48:54.195] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0218] [19:48:54.341] APP|[SYS INFO] mem: used:193484, free:165672; log: drop/all[0/0], at_recv 35.
+[0219] [19:48:54.544] ssl handshake complete.
+[0220] [19:48:54.553] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 4 clean: 1 (0)
+[0221] [19:48:54.621] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0222] [19:48:54.624] [SSLSocket_getch,528]rc = -30848
+[0223] [19:48:54.633] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0224] [19:48:54.662] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0225] [19:48:54.664] Socket error (14) in shutdown for socket 0
+[0226] [19:48:54.666] Removed socket 0
+[0227] [19:48:54.713] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0228] [19:48:54.716] [T4][MQTT] TCP route -> 117.78.5.125
+[0229] [19:48:54.724] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0230] [19:48:55.097] ssl handshake complete.
+[0231] [19:48:55.106] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 3 clean: 1 (0)
+[0232] [19:48:55.167] [T4][FEAT] frame=124 fault=0 mean=499.68 rms=26.24 freq=50.78Hz amp=72.27 hf=0.64 alarm=0 calc=384us
+[0233] [19:48:55.172] [T4][ISR] cnt=31748 dropped=0 avg=4us max=50us mqtt_phase=2
+[0234] [19:48:55.188] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0235] [19:48:55.211] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0236] [19:48:55.214] Socket error (14) in shutdown for socket 0
+[0237] [19:48:55.218] Removed socket 0
+[0238] [19:48:55.218] Conn_count is 0
+[0239] [19:48:55.218] sleeping
+[0240] [19:48:55.305] [T4][MQTT] connect fail rc=2
+[0241] [19:48:55.314] Removed client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 from bstate->clients, socket -1
+[0242] [19:48:55.324] [T4][MQTT] connecting uri=ssl://0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 ...
+[0243] [19:48:55.424] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0244] [19:48:55.431] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0245] [19:48:55.817] ssl handshake complete.
+[0246] [19:48:55.826] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 4 clean: 1 (0)
+[0247] [19:48:55.915] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0248] [19:48:55.917] [SSLSocket_getch,528]rc = -30848
+[0249] [19:48:55.926] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0250] [19:48:55.951] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0251] [19:48:55.954] Socket error (14) in shutdown for socket 0
+[0252] [19:48:55.956] Removed socket 0
+[0253] [19:48:56.004] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0254] [19:48:56.011] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0255] [19:48:56.198] [T4][FEAT] frame=128 fault=0 mean=499.80 rms=29.37 freq=50.78Hz amp=92.23 hf=0.60 alarm=0 calc=381us
+[0256] [19:48:56.203] [T4][ISR] cnt=32772 dropped=0 avg=4us max=50us mqtt_phase=2
+[0257] [19:48:56.388] ssl handshake complete.
+[0258] [19:48:56.397] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 3 clean: 1 (0)
+[0259] [19:48:56.528] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0260] [19:48:56.551] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0261] [19:48:56.554] Socket error (14) in shutdown for socket 0
+[0262] [19:48:56.558] Removed socket 0
+[0263] [19:48:56.558] Conn_count is 0
+[0264] [19:48:56.558] sleeping
+[0265] [19:48:56.645] [T4][MQTT] connect fail rc=2
+[0266] [19:48:56.654] Removed client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 from bstate->clients, socket -1
+[0267] [19:48:56.659] [T4][MQTT] retry connect in 3s...
+[SEND] [19:48:56.910] >>> AT+T4STAT
+[0268] [19:48:56.915] AT+T4STAT
+[0269] [19:48:56.923] [T4][STAT] stage=FAULT_5_STACK_OVERFLOW fault_wave=0 mqtt_phase=2 pub_ok=0 pub_fail=0 disc=0
+[0270] [19:48:56.929] [T4][ISR] cnt=33493 dropped=0 avg=4us max=50us mqtt_phase=2
+[0271] [19:48:56.937] [T4][MEM] used=145472 free=213684 max_free_blk=161872 used_blks=292 free_blks=13 peak=145472 fluc=0.38%
+[0272] [19:48:56.942] [T4][STACK] task=t4_ctrl size=8192 curr=608 peak=2228 ratio=27.1% ovf=0
+[0273] [19:48:56.950] [T4][STACK] task=t4_mqtt size=12288 curr=528 peak=3588 ratio=29.1% ovf=0
+[0274] [19:48:56.950] OK
+[0275] [19:48:57.228] [T4][FEAT] frame=132 fault=0 mean=500.29 rms=32.09 freq=50.78Hz amp=110.07 hf=0.77 alarm=0 calc=375us
+[0276] [19:48:57.233] [T4][ISR] cnt=33796 dropped=0 avg=4us max=50us mqtt_phase=2
+[0277] [19:48:58.258] [T4][FEAT] frame=136 fault=0 mean=500.55 rms=33.36 freq=50.78Hz amp=117.99 hf=0.85 alarm=0 calc=371us
+[0278] [19:48:58.263] [T4][ISR] cnt=34820 dropped=0 avg=4us max=50us mqtt_phase=2
+[0279] [19:48:59.288] [T4][FEAT] frame=140 fault=0 mean=499.64 rms=32.85 freq=50.78Hz amp=114.30 hf=1.25 alarm=0 calc=376us
+[0280] [19:48:59.294] [T4][ISR] cnt=35844 dropped=0 avg=4us max=50us mqtt_phase=2
+[0281] [19:48:59.654] [T4][MQTT] connecting uri=ssl://0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 ...
+[0282] [19:48:59.754] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0283] [19:48:59.757] [T4][MQTT] TCP route -> 117.78.5.125
+[0284] [19:48:59.764] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+# Capture ended: 2026-12-20T19:48:59.915648 lines=284 elapsed=26.04s

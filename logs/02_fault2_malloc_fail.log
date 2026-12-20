@@ -1,0 +1,253 @@
+# Capture started: 2026-12-20T19:50:06.122147 port=/dev/ttyUSB0 baud=115200 duration=22.0s
+[0001] [19:50:06.376] [T4][MQTT] connecting uri=ssl://0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 ...
+[0002] [19:50:06.476] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0003] [19:50:06.479] [T4][MQTT] TCP route -> 117.78.5.125
+[0004] [19:50:06.486] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0005] [19:50:06.889] ssl handshake complete.
+[0006] [19:50:06.898] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 4 clean: 1 (0)
+[0007] [19:50:06.977] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0008] [19:50:06.980] [SSLSocket_getch,528]rc = -30848
+[0009] [19:50:06.989] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0010] [19:50:07.013] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0011] [19:50:07.016] Socket error (14) in shutdown for socket 0
+[0012] [19:50:07.018] Removed socket 0
+[0013] [19:50:07.066] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0014] [19:50:07.069] [T4][MQTT] TCP route -> 117.78.5.125
+[0015] [19:50:07.076] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[SEND] [19:50:07.121] >>> AT+T4F2
+[0016] [19:50:07.126] [T4][FEAT] frame=388 fault=0 mean=500.22 rms=32.13 freq=50.78Hz amp=11AT+T4F2
+[0017] [19:50:07.129] 0.93 hf=0.64 alarm=0 calc=383us
+[0018] [19:50:07.135] [T4][F2] START: per-frame 8KB dynamic LOS_MemAlloc without free/NULL-check
+[0019] [19:50:07.135] OK
+[0020] [19:50:07.145] [T4][ISR] cnt=61798 dropped=2490 avg=88us max=4205us mqtt_phase=2
+[0021] [19:50:07.385] [T4][F2] alloc#1 ok ptr=0xa5eacc elapsed=252ms used=204048 free=155108 max_free_blk=152612
+[0022] [19:50:07.414] ssl handshake complete.
+[0023] [19:50:07.422] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 3 clean: 1 (0)
+[0024] [19:50:07.496] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0025] [19:50:07.523] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0026] [19:50:07.526] Socket error (14) in shutdown for socket 0
+[0027] [19:50:07.530] Removed socket 0
+[0028] [19:50:07.530] Conn_count is 0
+[0029] [19:50:07.530] sleeping
+[0030] [19:50:07.617] [T4][MQTT] connect fail rc=2
+[0031] [19:50:07.626] Removed client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 from bstate->clients, socket -1
+[0032] [19:50:07.636] [T4][MQTT] connecting uri=ssl://0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 ...
+[0033] [19:50:07.736] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0034] [19:50:07.744] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0035] [19:50:08.160] [T4][FEAT] frame=392 fault=0 mean=500.50 rms=33.58 freq=50.78Hz amp=121.26 hf=0.72 alarm=0 calc=384us
+[0036] [19:50:08.165] [T4][ISR] cnt=62807 dropped=2490 avg=87us max=4205us mqtt_phase=2
+[0037] [19:50:08.177] ssl handshake complete.
+[0038] [19:50:08.186] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 4 clean: 1 (0)
+[0039] [19:50:08.265] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0040] [19:50:08.268] [SSLSocket_getch,528]rc = -30848
+[0041] [19:50:08.277] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0042] [19:50:08.303] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0043] [19:50:08.306] Socket error (14) in shutdown for socket 0
+[0044] [19:50:08.308] Removed socket 0
+[0045] [19:50:08.356] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0046] [19:50:08.363] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0047] [19:50:08.419] [T4][F2] alloc#5 ok ptr=0xa54114 elapsed=1283ms used=188732 free=170424 max_free_blk=127668
+[0048] [19:50:08.697] ssl handshake complete.
+[0049] [19:50:08.706] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 3 clean: 1 (0)
+[0050] [19:50:08.783] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0051] [19:50:08.813] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0052] [19:50:08.816] Socket error (14) in shutdown for socket 0
+[0053] [19:50:08.820] Removed socket 0
+[0054] [19:50:08.820] Conn_count is 0
+[0055] [19:50:08.820] sleeping
+[0056] [19:50:08.907] [T4][MQTT] connect fail rc=2
+[0057] [19:50:08.916] Removed client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 from bstate->clients, socket -1
+[0058] [19:50:08.921] [T4][MQTT] retry connect in 3s...
+[0059] [19:50:09.190] [T4][FEAT] frame=396 fault=0 mean=500.55 rms=32.36 freq=50.78Hz amp=111.68 hf=0.78 alarm=0 calc=380us
+[0060] [19:50:09.196] [T4][ISR] cnt=63831 dropped=2490 avg=86us max=4205us mqtt_phase=2
+[0061] [19:50:09.446] [T4][F2] alloc#9 ok ptr=0xa60adc elapsed=2313ms used=215500 free=143656 max_free_blk=127668
+[0062] [19:50:10.220] [T4][FEAT] frame=400 fault=0 mean=499.54 rms=30.08 freq=50.78Hz amp=95.74 hf=1.06 alarm=0 calc=376us
+[0063] [19:50:10.226] [T4][ISR] cnt=64855 dropped=2490 avg=84us max=4205us mqtt_phase=2
+[0064] [19:50:10.476] [T4][F2] alloc#13 ok ptr=0xa6ac6c elapsed=3343ms used=248332 free=110824 max_free_blk=103044
+[0065] [19:50:11.251] [T4][FEAT] frame=404 fault=0 mean=499.21 rms=26.97 freq=50.78Hz amp=76.47 hf=0.57 alarm=0 calc=382us
+[0066] [19:50:11.256] [T4][ISR] cnt=65879 dropped=2490 avg=83us max=4205us mqtt_phase=2
+[0067] [19:50:11.506] [T4][F2] alloc#17 ok ptr=0xa72cac elapsed=4374ms used=281164 free=77992 max_free_blk=70212
+[0068] [19:50:11.916] [T4][MQTT] connecting uri=ssl://0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 ...
+[0069] [19:50:12.016] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0070] [19:50:12.019] [T4][MQTT] TCP route -> 117.78.5.125
+[0071] [19:50:12.027] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0072] [19:50:12.278] [T4][F2] ALLOC_FAIL_NULL! elapsed=5147ms alloc_cnt=19 req=8192 free=4828 max_free_blk=3624
+[0073] [19:50:12.286] [T4][F2] unchecked NULL pointer access -> capture task abnormal exit / reboot!
+[0074] [19:50:12.400] ssl handshake complete.
+[0075] [19:50:12.409] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 -> CONNECT version 4 clean: 1 (0)
+[0076] [19:50:12.491] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0077] [19:50:12.494] [SSLSocket_getch,528]rc = -30848
+[0078] [19:50:12.503] Posting connack semaphore for client 6af680797f2e6c302fad01ef_device_001_0_0_2026121602
+[0079] [19:50:12.533] 0 6af680797f2e6c302fad01ef_device_001_0_0_2026121602 <- CONNACK rc: 2
+[0080] [19:50:12.536] Socket error (14) in shutdown for socket 0
+[0081] [19:50:12.538] Removed socket 0
+[0082] [19:50:12.586] Connecting to serverURI 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 with MQTT ver
+[0083] [19:50:12.589] [T4][MQTT] TCP route -> 117.78.5.125
+[0084] [19:50:12.597] New socket 0 for 0f7b790e68.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883, port 8883
+[0085] [19:50:12.597] Store/AMO access fault
+[0086] [19:50:12.600] Memory map region access fault
+[0087] [19:50:12.619] Name                   TaskEntryAddr       TID    Priority   Status       StackSize    WaterLine      StackPoint             TopOfStack             SemID        EventMask  CPUP  CPUP 10.0s  CPUP  1.0s  
+[0088] [19:50:12.636] ----                   -------------       ---    --------   --------     ---------    ----------     ----------             ----------             ----------   ---------  ----  ----------  ----------  
+[0089] [19:50:12.653] Swt_Task               0x00a0cb00          0x1    0          Suspend      0x800        0x478          0x00a2ff60             0x00a2f8d0             0xffffffff   0x0         0.0      0.0        0.0   
+[0090] [19:50:12.672] IdleCore000            0x00a0c212          0x2    31         Ready        0x400        0x284          0x00a30280             0x00a300f0             0xffffffff   0x0        91.1     92.2       92.0   
+[0091] [19:50:12.689] dfx_msg                0x0026677a          0x3    5          Pend         0x800        0x1b4          0x00a32e60             0x00a32810             0xffffffff   0x0         0.0      0.0        0.0   
+[0092] [19:50:12.706] app                    0x00269ef4          0x4    27         Delay        0x800        0x348          0x00a338a0             0x00a33230             0xffffffff   0x0         0.0      0.0        0.0   
+[0093] [19:50:12.722] log                    0x00378d76          0x5    25         Pend         0x800        0x194          0x00a340c0             0x00a33a50             0x1          0x0         0.0      0.0        0.0   
+[0094] [19:50:12.742] bt                     0x0014d368          0x6    1          Pend         0xe00        0x3e4          0x00a34ec0             0x00a34270             0xffffffff   0x0         0.0      0.0        0.0   
+[0095] [19:50:12.758] bt_sdk                 0x0032c2ea          0x7    12         Pend         0x800        0x1b4          0x00a356e0             0x00a35090             0xffffffff   0x0         0.0      0.0        0.0   
+[0096] [19:50:12.775] bth_sdk                0x0034098e          0x8    13         Pend         0x800        0x164          0x00a35f40             0x00a358a0             0x5          0x0         0.0      0.0        0.0   
+[0097] [19:50:12.792] recvBthDataTask        0x00344530          0x9    10         Pend         0x800        0x194          0x00a36730             0x00a360c0             0xffffffff   0x0         0.0      0.0        0.0   
+[0098] [19:50:12.811] bt_service             0x0032aed4          0xa    12         Pend         0x1000       0x1c4          0x00a37720             0x00a368e0             0xffffffff   0x0         0.0      0.0        0.0   
+[0099] [19:50:12.828] at                     0x0025d844          0xb    1          Pend         0x2000       0x548          0x00a39770             0x00a37900             0xffffffff   0x0         0.1      0.4        0.0   
+[0100] [19:50:12.844] mqtt                   0x0037ac86          0xc    10         Pend         0x1000       0x6e0          0x00a77ae0             0x00a76cd0             0xffffffff   0x0         0.0      0.0        0.0   
+[0101] [19:50:12.861] radar_driver           0x003678c4          0xd    23         Pend         0x800        0x194          0x00a3bfa0             0x00a3b930             0xffffffff   0x3         0.0      0.0        0.0   
+[0102] [19:50:12.881] radar_feature          0x003682e8          0xe    24         Pend         0x2600       0x478          0x00a3e5c0             0x00a3c150             0xffffffff   0xf         0.0      0.0        0.0   
+[0103] [19:50:12.897] t4_ctrl                0x00362554          0xf    27         Running      0x2000       0x8b4          0x00a40520             0x00a3e770             0xffffffff   0x0         1.2      1.1        1.0   
+[0104] [19:50:12.914] t4_mqtt                0x00362214          0x10   10         Pend         0x3000       0xe04          0x00a43130             0x00a40780             0xe000c      0x1         4.3      3.8        4.0   
+[0105] [19:50:12.931] schedule_loop          0x0032b50c          0x11   11         Pend         0xa00        0x164          0x00a44db0             0x00a44510             0x4          0x0         0.0      0.0        0.0   
+[0106] [19:50:12.950] wifi_frw_msg           0x0027debe          0x12   4          Pend         0x1400       0x89c          0x00a466c0             0x00a45430             0xffffffff   0x1         0.5      0.5        1.0   
+[0107] [19:50:12.967] wifi_frw_txdata        0x0027debe          0x13   4          Pend         0x1000       0x2c4          0x00a47750             0x00a468c0             0xffffffff   0x1         0.0      0.1        0.0   
+[0108] [19:50:12.983] wifi_frw               0x00128d80          0x14   5          Pend         0x1000       0x95c          0x00a49d70             0x00a48ee0             0xffffffff   0x1         1.6      1.4        2.0   
+[0109] [19:50:13.000] tcpip_thread           0x00283050          0x15   5          PendTime     0x1000       0x480          0x00a4af20             0x00a4a0e0             0xffffffff   0x1         0.0      0.0        0.0   
+[0110] [19:50:13.019] wpa_supplicant         0x002cb6b0          0x16   4          Pend         0x1800       0xad4          0x00a4de70             0x00a4c870             0xffffffff   0x7         0.1      0.0        0.0   
+[0111] [19:50:13.019] APP|exception:7
+[0112] [19:50:13.019] task:t4_ctrl
+[0113] [19:50:13.022] thrdPid:0xf
+[0114] [19:50:13.022] type:0x7
+[0115] [19:50:13.022] nestCnt:1
+[0116] [19:50:13.025] phase:Task
+[0117] [19:50:13.025] ccause:0x1
+[0118] [19:50:13.025] mcause:0x7
+[0119] [19:50:13.028] mtval:0x0
+[0120] [19:50:13.028] gp:0xa11c2c
+[0121] [19:50:13.030] mstatus:0x80007880
+[0122] [19:50:13.030] mepc:0x3625fc
+[0123] [19:50:13.033] ra:0x3625fc
+[0124] [19:50:13.033] sp:0xa40550
+[0125] [19:50:13.033] tp:0x0
+[0126] [19:50:13.036] t0:0xa40640
+[0127] [19:50:13.036] t1:0x80006080
+[0128] [19:50:13.036] t2:0xa1447c
+[0129] [19:50:13.039] s0:0x141b
+[0130] [19:50:13.039] s1:0xa2a8c0
+[0131] [19:50:13.039] a0:0x0
+[0132] [19:50:13.039] a1:0x0
+[0133] [19:50:13.042] a2:0x0
+[0134] [19:50:13.042] a3:0x0
+[0135] [19:50:13.042] a4:0x0
+[0136] [19:50:13.042] a5:0x0
+[0137] [19:50:13.044] a6:0x0
+[0138] [19:50:13.044] a7:0x0
+[0139] [19:50:13.044] s2:0x0
+[0140] [19:50:13.044] s3:0xa2af40
+[0141] [19:50:13.047] s4:0xa2acd8
+[0142] [19:50:13.047] s5:0xa0a0a0a
+[0143] [19:50:13.050] s6:0x9090909
+[0144] [19:50:13.050] s7:0x8080808
+[0145] [19:50:13.050] s8:0x7070707
+[0146] [19:50:13.053] s9:0x6060606
+[0147] [19:50:13.053] s10:0x5050505
+[0148] [19:50:13.055] s11:0x4040404
+[0149] [19:50:13.056] t3:0x0
+[0150] [19:50:13.056] t4:0x0
+[0151] [19:50:13.056] t5:0x0
+[0152] [19:50:13.058] t6:0x0
+[0153] [19:50:13.058] APP|cxcptsc = 0x1
+[0154] [19:50:13.061] APP|*******backtrace begin*******
+[0155] [19:50:13.064] fp error, backtrace failed!
+[0156] [19:50:13.067] APP|*******backtrace end*******
+[0157] [19:50:13.069] APP|*******stack txt info begin*******
+[0158] [19:50:13.075] APP|traceback 1 -- sp addr= 0xa40554    sp content= 0x3625fc
+[0159] [19:50:13.081] APP|traceback 31 -- sp addr= 0xa405cc    sp content= 0x3625fc
+[0160] [19:50:13.086] APP|traceback 55 -- sp addr= 0xa4062c    sp content= 0xa0c1ba
+[0161] [19:50:13.092] APP|traceback 59 -- sp addr= 0xa4063c    sp content= 0xa0d39c
+[0162] [19:50:13.097] APP|traceback 67 -- sp addr= 0xa4065c    sp content= 0x3625fc
+[0163] [19:50:13.103] APP|traceback 99 -- sp addr= 0xa406dc    sp content= 0xa0e100
+[0164] [19:50:13.107] APP|*******stack txt info end*******
+[0165] [19:50:13.153] APP|Reboot core:2 cause 0x2004boot.
+[0166] [19:50:13.199] Flash Init Fail! ret = 0x80001341
+[0167] [19:50:13.202] verify_public_rootkey secure verify disable!
+[0168] [19:50:13.205] verify_params_key_area secure verify disable!
+[0169] [19:50:13.211] verify_params_area_info secure verify disable!
+[0170] [19:50:13.214] verify_image_key_area secure verify disable!
+[0171] [19:50:13.220] verify_image_code_info secure verify disable!
+[0172] [19:50:13.281] SSB Uart Init Succ!
+[0173] [19:50:13.283] SSB Flash Init Succ!
+[0174] [19:50:13.286] verify_image_key_area secure verify disable!
+[0175] [19:50:13.292] verify_image_code_info secure verify disable!
+[0176] [19:50:13.310] Flashboot Uart Init Succ!
+[0177] [19:50:13.313] Flashboot Malloc Init Succ!
+[0178] [19:50:13.316] Flash Init Succ!
+[0179] [19:50:13.316] No need to fix SR!
+[0180] [19:50:13.321] io level work in hw mode, level[chip]:0x33
+[0181] [19:50:13.324] flashboot version : 1.10.102
+[0182] [19:50:13.324] [UPG] upgrade init OK!
+[0183] [19:50:13.327] No need to upgrade...
+[0184] [19:50:13.330] flash_encrypt disable.
+[0185] [19:50:13.332] verify_image_key_area secure verify disable!
+[0186] [19:50:13.338] verify_image_code_info secure verify disable!
+[0187] [19:50:13.782] APP|dbg uart init ok.
+[0188] [19:50:13.785] [UPG] upgrade init OK!
+[0189] [19:50:13.791] APP|init_sle_mac, mac_addr:0x50,0x69,0x1c,0x57,0x**,0x**,
+[0190] [19:50:13.796] APP|init_dev_addr, mac_addr:0x50,0x69,0x1c,0x f,0x**,0x**,
+[0191] [19:50:13.796] xo_trim_temp_comp val:0 0
+[0192] [19:50:13.799] los_at_plt_cmd_register EXCUTE
+[0193] [19:50:13.802] APP|thread[11] func null
+[0194] [19:50:13.805] cpu 0 entering scheduler
+[0195] [19:50:13.869] APP|btc open
+[0196] [19:50:13.876] [RADAR_LOG] alg ctrl read from nv [1][2][0][0][1][1][20]
+[0197] [19:50:13.876] device_main_init: 0!
+[0198] [19:50:13.879] ===hal_initialize_phy===226===
+[0199] [19:50:13.882] device_module_init:: succ!
+[0200] [19:50:13.887] cali_set_cali_mask:old[0x0] -> new[0x1fa2]
+[0201] [19:50:13.887] fe_rf_initialize
+[0202] [19:50:13.891] cali_offline_cali_entry enter
+[0203] [19:50:13.910] cali_set_cali_done_flag:old[0x0] -> new[0x1]
+[0204] [19:50:13.913] rf cali OK. time cost:23, ret:0
+[0205] [19:50:13.919] [T4][BOOT] stage=FAULT_5_STACK_OVERFLOW fs=1000Hz frame=256 ctrl_tid=15
+[0206] [19:50:13.924] [T4][MQTT] connecting Wi-Fi ssid=Magic6_Pro ...
+[0207] [19:50:13.927] APP|[WIFI_STA_SAMPLE]::wifi_event_cb register succ.
+[0208] [19:50:13.932] APP|[WIFI_STA_SAMPLE]::wifi init succ.
+[0209] [19:50:13.935] drv_soc_ioctl ioctl_cmd->cmd=7.
+[0210] [19:50:13.938] drv_soc_ioctl ioctl_cmd->cmd=9.
+[0211] [19:50:13.941] drv_soc_ioctl ioctl_cmd->cmd=17.
+[0212] [19:50:13.944] drv_soc_ioctl ioctl_cmd->cmd=13.
+[0213] [19:50:13.946] drv_soc_ioctl ioctl_cmd->cmd=35.
+[0214] [19:50:13.949] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0215] [19:50:13.952] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0216] [19:50:13.955] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0217] [19:50:13.957] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0218] [19:50:13.960] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0219] [19:50:13.963] drv_soc_ioctl ioctl_cmd->cmd=2.
+[0220] [19:50:13.966] drv_soc_ioctl ioctl_cmd->cmd=41.
+[0221] [19:50:13.971] APP|[WIFI_STA_SAMPLE]::STA enable succ.
+[0222] [19:50:13.974] APP|[WIFI_STA_SAMPLE]::Scan start!
+[0223] [19:50:13.977] drv_soc_ioctl ioctl_cmd->cmd=14.
+[0224] [19:50:14.757] hmac_single_hal_device_scan_complete:vap[1] time[762] chan_cnt[13] chan_0[1] back[0] event[6] mode[0]
+[0225] [19:50:14.763] Scan::vap[1] find bss_num[6] in regdomain, other bss_num[0]
+[0226] [19:50:14.763] Srv:548:receive event = 1
+[0227] [19:50:14.768] APP|[WIFI_STA_SAMPLE]::Scan done!.
+[0228] [19:50:14.771] Srv:1724:sta_scan_results cnt 6
+[0229] [19:50:14.774] APP|[WIFI_STA_SAMPLE]::Connect start.
+[0230] [19:50:14.780] Srv:find ssid[Magic6_Pro] auth type[2] pairwise[1] ft_flag[0]
+[0231] [19:50:14.877] drv_soc_ioctl ioctl_cmd->cmd=47.
+[0232] [19:50:14.880] drv_soc_ioctl ioctl_cmd->cmd=47.
+[0233] [19:50:14.883] drv_soc_ioctl ioctl_cmd->cmd=47.
+[0234] [19:50:14.885] drv_soc_ioctl ioctl_cmd->cmd=16.
+[0235] [19:50:14.897] [T4][FEAT] frame=4 fault=0 mean=499.70 rms=32.41 freq=50.78Hz amp=110.78 hf=1.16 alarm=0 calc=431us
+[0236] [19:50:14.901] [T4][ISR] cnt=1083 dropped=0 avg=5us max=41us mqtt_phase=1
+[0237] [19:50:15.212] drv_soc_ioctl ioctl_cmd->cmd=47.
+[0238] [19:50:15.233] drv_soc_ioctl ioctl_cmd->cmd=6.
+[0239] [19:50:15.236] drv_soc_ioctl ioctl_cmd->cmd=5.
+[0240] [19:50:15.238] drv_soc_ioctl ioctl_cmd->cmd=6.
+[0241] [19:50:15.248] drv_soc_ioctl ioctl_cmd->cmd=6.
+[0242] [19:50:15.251] drv_soc_ioctl ioctl_cmd->cmd=5.
+[0243] [19:50:15.254] drv_soc_ioctl ioctl_cmd->cmd=1.
+[0244] [19:50:15.257] drv_soc_ioctl ioctl_cmd->cmd=3.
+[0245] [19:50:15.260] drv_soc_ioctl ioctl_cmd->cmd=1.
+[0246] [19:50:15.260] +NOTICE:CONNECTED
+[0247] [19:50:15.262] drv_soc_ioctl ioctl_cmd->cmd=6.
+[0248] [19:50:15.265] Srv:548:receive event = 2
+[0249] [19:50:15.268] APP|[WIFI_STA_SAMPLE]::Connect succ!.
+[0250] [19:50:15.273] APP|[WIFI_STA_SAMPLE]::DHCP start.
+# Capture ended: 2026-12-20T19:50:15.323313 lines=250 elapsed=9.20s

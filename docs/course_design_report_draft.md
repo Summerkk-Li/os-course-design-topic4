@@ -38,7 +38,7 @@
 
 ## 三、系统原生工程问题与强制故障复现（先复现，后优化）
 
-本节在 H3863 实机上依次主动构造并稳定复现了任务书规定的全部 5 个强制故障场景（详见 [fault_reproduction_log.md](file:///home/zou/project/os-course-design-topic4/docs/fault_reproduction_log.md) 与 `logs/01_fault1_isr_fft.log` ~ `logs/05_fault5_stack_overflow.log`）：
+本节在 H3863 实机上依次主动构造并稳定复现了任务书规定的全部 5 个强制故障场景（详见 [fault_reproduction_log.md](fault_reproduction_log.md) 与 `logs/01_fault1_isr_fft.log` ~ `logs/05_fault5_stack_overflow.log`）：
 
 1. **故障 1（计算挤占采样中断与 CPU）**：在 1 kHz 采样中断中直接执行 $O(N^2)$ 朴素 DFT 频谱计算并持续抢占 CPU。实测 ISR 最长执行时间从 `45 μs` 暴增至 **`8,073 μs`**（超采样周期 8 倍），15.3 s 内丢失 **`8,292` 个采样点**；`t4_mqtt` 通信与心跳线程连续 15.8 s 零调度，第 15.78 s 触发硬件看门狗 NMI 复位（`exception:8000000c / Oops:NMI`），导致 **MQTT 强制断连（`disc=1`）** 并整机重启。
 2. **故障 2（动态申请大缓冲且未判空）**：每帧调用 `LOS_MemAlloc(m_aucSysMem0, 8192U)` 申请 8 KB 帧缓冲不释放且不检查返回值。实测从启动到堆耗尽仅耗时 **`5,147 ms`**（第 19 次申请后剩余 `4,828 B`，最大连续空闲块 `3,624 B < 8,192 B`），第 20 次返回 `NULL`，未判空写入直接触发 RISC-V 硬件异常与内核崩溃栈转储重启。
@@ -69,9 +69,9 @@
 
 ## 五、优化前后定量对比与验收结论
 
-完整对比数据见 [optimization_comparison.md](file:///home/zou/project/os-course-design-topic4/docs/optimization_comparison.md)。全部 5 项验收指标达成情况汇总如下：
+完整对比数据见 [optimization_comparison.md](optimization_comparison.md)。全部 5 项验收指标达成情况汇总如下：
 - **单帧特征计算时间 ≤ 采样周期**：实测平均 **`388.6 μs`**（最大 `731 μs`）< `1000 μs`（1 kHz），甚至在 2 kHz（`500 μs`）下亦保持 `416 μs` 达标。
-- **内存峰值波动 ≤ ±5%**：实测堆使用范围 `181,076 ~ 186,664 B`，全周期波动 **`0.84% ~ 3.08%`**，动态申请 `0` 次，远优于 ±5% 指标。
+- **内存峰值波动 ≤ ±5%**：实测堆使用范围 `181,076 ~ 186,664 B`，全周期波动 **`1.05% ~ 3.08%`**，动态申请 `0` 次，远优于 ±5% 指标。
 - **分片上传重组成功率 100%**：实测连续 7 帧 × 8 片 = **`56 / 56` 片全部 `PUBLISH rc: 0`** 且附 `:XOR2` 校验，重组率 **100%**。
 - **任务栈实测峰值 ≤ 分配值 70%**：`t4_ctrl` = **`54.0%`**（`2212/4096 B`），`t4_mqtt` = **`50.0%`**（`3328/6656 B`），`ovf = 0`。
 - **长稳运行 72 h 不中断、不掉线**：按任务书第七章（一）第 6 条，允许在课外或实验室持续通电（或分段累计总时长 ≥ 72 h）以设备端串口日志时间戳与华为云 IoTDA 历史记录为证据。可使用仓库自带的 `tools/serial_capture.py --duration 0 --out logs/longrun_seg1.log` 进行分段挂机留证，在报告提交前填入各段起止时间与累计时长即可。
@@ -95,3 +95,5 @@
 | 11. 优化 4 | `perf(opt-4): implement fixed 8x32 chunked waveform upload with reusable static TX buffer` | 8×32 固定分片 + 384 B 静态发送缓冲复用 + `:XOR2` 校验 |
 | 12. 查询端 | `feat(mobile-web): add responsive Huawei Cloud IoTDA REST API viewer...` | 真实华为云 IoTDA Shadow HTTP 客户端与分片波形重组可视化 |
 | 13. 证据与文档 | `docs: add hardware test logs, fault table, comparison table and report draft` | 汇总全部 6 份真机实测原始日志与课程设计文档 |
+
+> 注：`fault-5` 的 Git 提交摘要中写的 “768B” 为提交信息笔误，实际代码（`topic4_main.c`）和原始日志（`logs/05_fault5_stack_overflow.log`）中的任务栈均为 `0x600`（1536 B）。

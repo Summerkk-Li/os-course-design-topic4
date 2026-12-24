@@ -576,7 +576,7 @@ static at_ret_t at_t4_f4(void)
     return AT_RET_OK;
 }
 
-/* 强制故障 5：用明显低于实际使用量的任务栈(768B)运行特征计算任务，复现栈溢出 */
+/* 强制故障 5：用明显低于实际使用量的任务栈(0x600 = 1536B)运行特征计算任务，复现栈溢出 */
 __attribute__((noinline))
 static void f5_recursive_frame_work(int depth, UINT32 tid)
 {

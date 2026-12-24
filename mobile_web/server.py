@@ -7,6 +7,8 @@
   3. 手动粘贴 X-Auth-Token
 配置一次后自动记住，后续打开网页免输账号直接展示实时数据与分片波形。
 """
+from __future__ import annotations
+
 import hashlib
 import hmac
 import json
@@ -17,6 +19,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -100,6 +103,31 @@ def http_json_request(method: str, url: str, headers: dict[str, str], body: dict
     return 0, {}, {"network_error": last_err}
 
 
+_CLOCK_OFFSET: float | None = None
+
+
+def _utc_now() -> datetime:
+    """Use Huawei Cloud HTTP Date header when local VM clock is skewed (signing needs accurate time)."""
+    global _CLOCK_OFFSET
+    if _CLOCK_OFFSET is None:
+        _CLOCK_OFFSET = 0.0
+        try:
+            req = urllib.request.Request("https://iam.cn-north-4.myhuaweicloud.com", method="HEAD")
+            try:
+                with urllib.request.urlopen(req, timeout=5, context=ssl.create_default_context()) as resp:
+                    date_hdr = resp.headers.get("Date")
+            except urllib.error.HTTPError as e:
+                date_hdr = e.headers.get("Date")
+            if date_hdr:
+                srv = parsedate_to_datetime(date_hdr)
+                if srv.tzinfo is None:
+                    srv = srv.replace(tzinfo=timezone.utc)
+                _CLOCK_OFFSET = srv.timestamp() - time.time()
+        except Exception:
+            pass
+    return datetime.fromtimestamp(time.time() + _CLOCK_OFFSET, tz=timezone.utc)
+
+
 def sign_hwc_aksk(method: str, url: str, headers: dict[str, str], ak: str, sk: str,
                   region: str = "cn-north-4", service: str = "iotda", body: bytes = b"") -> dict[str, str]:
     """华为云 IoTDA 标准版官方 V11-HMAC-SHA256 派生密钥签名（HKDF-SHA256）"""
@@ -110,7 +138,7 @@ def sign_hwc_aksk(method: str, url: str, headers: dict[str, str], ak: str, sk: s
         uri += "/"
     query = parsed.query
 
-    sdk_date = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    sdk_date = _utc_now().strftime("%Y%m%dT%H%M%SZ")
     scope = f"{sdk_date[:8]}/{region}/{service}"
 
     out_headers = dict(headers)
@@ -253,6 +281,9 @@ def ingest_shadow_properties(props: dict[str, Any], event_time: str) -> None:
             return
         asm = STATE["chunk_assembly"]
         if frame_id not in asm:
+            # 仅在收到 0 号分片时新建帧，避免 2s 特征上报里残留的旧 chunk_idx=7 被误记为“新帧”
+            if chunk_idx != 0:
+                return
             asm[frame_id] = {"total": chunk_total, "chunks": {}, "completed": False}
             STATE["chunk_stats"]["seen_frames"] += 1
         entry = asm[frame_id]
@@ -288,7 +319,14 @@ def fetch_iotda_live() -> dict[str, Any]:
         return {"ok": False, "error": auth_note, "config_public": public_config()}
     sh_headers, _ = build_auth_headers("GET", shadow_url)
 
-    dev_status, _, dev_body = http_json_request("GET", dev_url, dev_headers)
+    now_ts = time.time()
+    if STATE.get("dev_cache_body") is not None and now_ts - float(STATE.get("dev_cache_ts", 0)) < 30.0:
+        dev_status, dev_body = STATE["dev_cache_status"], STATE["dev_cache_body"]
+    else:
+        dev_status, _, dev_body = http_json_request("GET", dev_url, dev_headers)
+        STATE["dev_cache_ts"] = now_ts
+        STATE["dev_cache_status"] = dev_status
+        STATE["dev_cache_body"] = dev_body if isinstance(dev_body, dict) else {}
     sh_status, _, sh_body = http_json_request("GET", shadow_url, sh_headers or dev_headers)
 
     vib_props = {}

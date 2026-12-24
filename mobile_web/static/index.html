@@ -4,13 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>课题四：工业设备预测性维护边缘节点 — 华为云 IoTDA 监控端</title>
+  <link rel="icon" href="data:," />
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --ok:#22c55e; --warn:#ef4444; --accent:#38bdf8; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); padding:16px; max-width:960px; margin:0 auto; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); padding:16px; max-width:960px; margin:0 auto; overflow-x:hidden; }
     h1 { font-size:1.25rem; margin-bottom:6px; color:var(--accent); }
     .sub { font-size:0.82rem; color:var(--muted); margin-bottom:14px; }
-    .banner { display:flex; align-items:center; justify-content:space-between; background:var(--card); padding:12px 16px; border-radius:12px; margin-bottom:14px; border:1px solid #334155; }
+    .banner { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:var(--card); padding:12px 16px; border-radius:12px; margin-bottom:14px; border:1px solid #334155; }
+    .banner > div { min-width:0; flex:1 1 220px; overflow-wrap:anywhere; }
     .badge { padding:4px 12px; border-radius:999px; font-weight:700; font-size:0.85rem; }
     .badge.ok { background:rgba(34,197,94,.2); color:var(--ok); border:1px solid var(--ok); }
     .badge.alarm { background:rgba(239,68,68,.25); color:#fca5a5; border:1px solid var(--warn); animation:pulse 1s infinite; }
@@ -20,12 +22,12 @@
     .card .k { font-size:0.75rem; color:var(--muted); }
     .card .v { font-size:1.35rem; font-weight:700; margin-top:4px; color:#f8fafc; }
     .panel { background:var(--card); padding:14px; border-radius:12px; border:1px solid #334155; margin-bottom:14px; }
-    .panel h2 { font-size:0.95rem; margin-bottom:8px; color:#e2e8f0; display:flex; justify-content:space-between; align-items:center; }
+    .panel h2 { font-size:0.95rem; margin-bottom:8px; color:#e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; }
     canvas { width:100%; height:180px; background:#0b1220; border-radius:8px; display:block; }
     .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
     input { background:#0b1220; border:1px solid #475569; color:var(--text); padding:7px 10px; border-radius:6px; font-size:0.85rem; flex:1; min-width:140px; }
     button { background:var(--accent); color:#0f172a; border:none; padding:8px 14px; border-radius:6px; font-weight:700; cursor:pointer; }
-    pre { background:#0b1220; padding:10px; border-radius:8px; font-size:0.74rem; color:#cbd5e1; overflow:auto; max-height:180px; margin-top:8px; }
+    pre { background:#0b1220; padding:10px; border-radius:8px; font-size:0.74rem; color:#cbd5e1; overflow:auto; max-width:100%; max-height:180px; margin-top:8px; }
     .err { color:#fca5a5; font-size:0.82rem; margin-top:6px; }
     details summary { cursor:pointer; font-weight:700; color:#e2e8f0; list-style:none; display:flex; justify-content:space-between; }
     .hint { font-size:0.76rem; color:var(--muted); margin-top:6px; }
@@ -135,7 +137,10 @@ function drawLines(canvasId, seriesList) {
   }
 }
 
+let polling = false;
 async function pollNow() {
+  if (polling) return;
+  polling = true;
   try {
     const r = await fetch('/api/live');
     const d = await r.json();
@@ -175,11 +180,13 @@ async function pollNow() {
     document.getElementById('rawJson').textContent = JSON.stringify(d.raw_shadow, null, 2);
   } catch (e) {
     document.getElementById('errBox').textContent = '请求异常: ' + e;
+  } finally {
+    polling = false;
   }
 }
 
 loadConfig();
-setInterval(pollNow, 2000);
+setInterval(pollNow, 300);
 </script>
 </body>
 </html>
